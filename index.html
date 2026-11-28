@@ -86,6 +86,7 @@
   .tip-card:hover { border-color:#5b6470; }
   .tip-card input { position:absolute; opacity:0; width:1px; height:1px; pointer-events:none; }
   .tip-card:has(input:checked) { background:#0e1013; border-color:#e5e7eb; color:#fff; }
+  .tip-card small { color:#94a3b8; } .tip-card:has(input:checked) small { color:#cbd5e1; }
   .tip-card:has(input:checked)::before { content:'✓'; position:absolute; left:10px; top:50%; transform:translateY(-50%); width:20px; height:20px; border-radius:50%; background:var(--accent); color:#06210f; font-weight:900; font-size:.75rem; display:flex; align-items:center; justify-content:center; }
   .tip-card:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
   .live-row { display:flex; justify-content:space-between; gap:.5rem; padding:.4rem 0; border-bottom:1px dashed #2f353d; font-size:.85rem; }
@@ -147,6 +148,9 @@
   @media print { .ania-fab, .ania-panel { display:none !important; } }
   /* ===== V3 · Coleta por QR Code ===== */
   .btn:disabled { opacity:.5; cursor:not-allowed; }
+  .anon-badge { display:inline-flex; align-items:center; gap:.3rem; border-radius:999px; padding:.35rem .6rem; font-weight:800; font-size:.68rem; cursor:pointer; white-space:nowrap; border:1px solid rgba(139,92,246,.55); background:rgba(139,92,246,.14); color:#ddd6fe; }
+  .anon-badge.off { border-color:rgba(245,158,11,.6); background:rgba(245,158,11,.14); color:#fcd34d; }
+  body.lj .anon-badge { display:none !important; }
   .live-badge { display:inline-flex; align-items:center; gap:.3rem; border:1px solid rgba(239,68,68,.5); background:rgba(239,68,68,.12); color:#fca5a5; font-weight:800; font-size:.68rem; letter-spacing:.04em; padding:.35rem .6rem; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .qr-stage { background:#fff; color:#111; border-radius:16px; padding:18px; text-align:center; }
   .qr-stage:fullscreen { display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:0; }
@@ -175,6 +179,8 @@
       </div>
       <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="hidden" style="display:none">
       <!-- V3: indicador da reunião ao vivo -->
+      <!-- V3.1: selo do modo anônimo (clique alterna) -->
+      <button id="anonBadge" class="anon-badge" onclick="toggleAnon()" title="Alternar modo anônimo"></button>
       <button id="liveBadge" class="live-badge" onclick="setLive(false)" title="Parar a sincronização ao vivo" style="display:none"></button>
       <button class="icon-btn hdr-act" title="Importar Excel/CSV" onclick="document.getElementById('fileInput').click()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
@@ -553,13 +559,20 @@ function filtered(){
     if(state.fUF && r.uf!==state.fUF) return false;
     if(state.fFaixa && r.c.faixaCode!==state.fFaixa) return false;
     if(state.fTip && !r.c.tips.includes(state.fTip)) return false;
-    if(q){ const hay=[r.id,r.email,r.uf,r.faixa,r.tipologia,r.objetivo,r.c.tips.join(' ')].join(' ').toLowerCase(); if(!hay.includes(q)) return false; }
+    if(q){ const hay=[r.id,anonOn()?'':r.email,anonOn()?anonLabel(r):'',r.uf,r.faixa,r.tipologia,r.objetivo,r.c.tips.join(' ')].join(' ').toLowerCase(); if(!hay.includes(q)) return false; }   // V3.2: e-mail fora da busca no modo anônimo
     return true;
   });
 }
 const mean = (arr,k) => { const v=arr.map(x=>typeof k==='function'?k(x):x.c[k]).filter(ok); return v.length? v.reduce((a,b)=>a+b,0)/v.length : NaN; };
 const sum = (arr,k) => arr.map(x=>typeof k==='function'?k(x):(x.c[k]??x[k])).filter(ok).reduce((a,b)=>a+b,0);
-const storeName = r => r.email ? r.email.split('@')[0] : 'Loja '+r.id;
+/* V3.1 · Modo anônimo (Termos de Uso, item 2): no painel do gestor, lojas aparecem como "Loja XXXX"
+   (código derivado do ID) em cards, rankings, gráficos, detalhe e AnIA. O nome real fica só no relatório
+   individual e na exportação Excel. Ligado por padrão; alternável pelo selo no topo ou pelo Menu.
+   V3.2 · "ID anônimo prevalece": com o modo ligado, relatório e exportação também saem sem nome, e-mail ou CNPJ. */
+const anonOn = () => !(typeof LOJISTA!=='undefined'&&LOJISTA) && (typeof SETTINGS==='undefined' || SETTINGS.anon!==false);
+const anonLabel = r => 'Loja #'+String(r.id||'').toUpperCase();   // V3.2: ID completo = único (antes 4 letras podiam repetir)
+const realStoreName = r => r.email ? r.email.split('@')[0] : 'Loja '+r.id;
+const storeName = r => anonOn() ? anonLabel(r) : realStoreName(r);
 const tipShort = r => r.c.tips.length ? r.c.tips.join(' + ') : (r.tipologia||'—');
 
 /* ---------- Views ---------- */
@@ -884,7 +897,7 @@ function openDetail(id){
       <div>
         <div class="section-title mb-2">Dados informados</div>
         <table class="tbl w-full">
-          <tr><td class="mut">E-mail responsável</td><td class="text-right break-all">${esc(r.email||'—')}</td></tr>
+          <tr><td class="mut">E-mail responsável</td><td class="text-right break-all">${anonOn()?'<i class="mut">oculto (modo anônimo)</i>':esc(r.email||'—')}</td></tr>
           <tr><td class="mut">Tipologia predominante</td><td class="text-right">${esc(tipShort(r))}</td></tr>
           <tr><td class="mut">Mês do faturamento</td><td class="text-right">${dateBR(r.mes)}</td></tr>
           <tr><td class="mut">Faturamento da Loja</td><td class="text-right">${brl(+r.fat)}</td></tr>
@@ -957,7 +970,8 @@ function openForm(id){
           <div><label class="fl">ID do Usuário/Envio</label><input id="f_id" value="${esc(v.id)}" readonly style="opacity:.7;font-family:monospace"></div>
           <div><label class="fl" for="f_mes">Mês do Faturamento</label><input id="f_mes" type="date" value="${esc(String(v.mes||'').slice(0,10))}" required></div>
         </div>
-        <div><label class="fl" for="f_email">(UN) E-mail Respons. UN* Unidade de Negócio/Loja${LOJISTA?' *':''}</label><input id="f_email" type="email" value="${esc(v.email)}" placeholder="responsavel@loja.com.br" ${LOJISTA?'required':''}></div>
+        ${LOJISTA?ljPerfilCards(v):''}
+        <div id="emailWrap" ${LOJISTA&&!isEvolucao(v.objetivo)?'style="display:none"':''}><label class="fl" for="f_email">(UN) E-mail Respons. UN* Unidade de Negócio/Loja${LOJISTA?' *':''}</label><input id="f_email" type="email" value="${esc(v.email)}" placeholder="responsavel@loja.com.br"></div>
         <div class="grid grid-cols-2 gap-3">
           <div><label class="fl" for="f_uf">UF/Estado *</label><select id="f_uf" required><option value="">Selecione…</option>${UFS.map(u=>`<option ${v.uf===u?'selected':''}>${u}</option>`).join('')}</select></div>
           <div><label class="fl" for="f_faixa">Faixa de Faturamento *</label><select id="f_faixa" required onchange="liveCalc()"><option value="">Selecione…</option>${FAIXAS.map(f=>`<option value="${esc(f.label)}" ${faixaFrom(v.faixa)?.code===f.code?'selected':''}>${f.label}</option>`).join('')}</select></div>
@@ -976,7 +990,7 @@ function openForm(id){
           ${numIn('f_func','Nº de funcionários',v.func,'0','1')}
           ${numIn('f_vend','Nº de vendedores',v.vend,'0','1')}
         </div>
-        <div><label class="fl" for="f_obj">Qual o seu objetivo atual com o ROC?</label><input id="f_obj" list="objList" value="${esc(v.objetivo)}"><datalist id="objList">${OBJETIVOS.map(o=>`<option value="${esc(o)}">`).join('')}</datalist></div>
+        <div ${LOJISTA?'style="display:none"':''}><label class="fl" for="f_obj">Qual o seu objetivo atual com o ROC?</label><input id="f_obj" list="objList" value="${esc(v.objetivo)}"><datalist id="objList">${OBJETIVOS.map(o=>`<option value="${esc(o)}">`).join('')}</datalist></div>
         <div id="formErr" class="text-sm neg" style="display:none"></div>
       </div>
       <div class="md:col-span-2">
@@ -997,7 +1011,8 @@ function readForm(){
   const tips=[...document.querySelectorAll('input[name=f_tip]:checked')].map(i=>i.value);
   const fx=faixaFrom(g('f_faixa'));
   const num=id=>{ const s=g(id); return s===''?NaN:parseFloat(s); };
-  return { id:g('f_id'), email:g('f_email').trim(), uf:g('f_uf'), faixa:g('f_faixa'), custoFixoTxt: fx?fx.custoTxt:'',
+  return { id:g('f_id'), email:(LOJISTA&&!isEvolucao(g('f_obj')))?'':g('f_email').trim(), uf:g('f_uf'),   // V3.2: Observador nunca envia e-mail
+     faixa:g('f_faixa'), custoFixoTxt: fx?fx.custoTxt:'',
     tipologia: tips.map(k=>TIPOLOGIAS.find(t=>t.key===k).full).join(' , '), mes:g('f_mes'),
     fat:num('f_fat'), qtd:num('f_qtd'), area:num('f_area'), func:num('f_func'), vend:num('f_vend'), cmv:num('f_cmv'), objetivo:g('f_obj').trim() };
 }
@@ -1013,7 +1028,7 @@ function liveCalc(){
 }
 function submitForm(){
   const r=readForm(); const err=[];
-  if(LOJISTA&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email)) err.push('E-mail');   // V3: identificação obrigatória no QR
+  if(LOJISTA&&isEvolucao(r.objetivo)&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email)) err.push('E-mail (obrigatório no Perfil Evolução)');   // V3.2: e-mail só no Perfil Evolução
   if(!r.uf) err.push('UF'); if(!faixaFrom(r.faixa)) err.push('Faixa de Faturamento');
   if(!r.tipologia) err.push('Tipologia'); if(!ok(r.fat)||r.fat<=0) err.push('Faturamento'); if(!ok(r.cmv)||r.cmv<0) err.push('CMV');
   if(ok(r.fat)&&ok(r.cmv)&&r.cmv>=r.fat) err.push('CMV deve ser menor que o faturamento');
@@ -1098,7 +1113,7 @@ function applyImport(mode){
 }
 function exportRows(list){
   return list.map(r=>{ const c=calc(r); const nn=v=>ok(+v)&&v!==''?+v:'';
-    const vals=[r.id,r.email,r.uf,r.faixa,r.custoFixoTxt||(faixaFrom(r.faixa)?.custoTxt||''),r.tipologia,r.mes?new Date(r.mes+'T12:00:00'):'',nn(r.fat),nn(r.qtd),nn(r.area),nn(r.func),nn(r.vend),nn(r.cmv),
+    const vals=[r.id,anonOn()?'':r.email,r.uf,r.faixa,r.custoFixoTxt||(faixaFrom(r.faixa)?.custoTxt||''),r.tipologia,r.mes?new Date(r.mes+'T12:00:00'):'',nn(r.fat),nn(r.qtd),nn(r.area),nn(r.func),nn(r.vend),nn(r.cmv),
       c.cf,c.pe,c.gap,c.cmvPct/100,c.ticket,c.lb,c.ml,c.fatVend,c.fatFunc,c.fatM2,c.vendasM2,c.lb,c.lucr/100,r.objetivo];
     return vals.map(v=>typeof v==='number'&&!isFinite(v)?'':v); });
 }
@@ -1113,7 +1128,7 @@ function exportXLSX(onlyFiltered=false){
   for(let R=1;R<aoa.length;R++) for(const C in fmts){ const a=XLSX.utils.encode_cell({r:R,c:+C}); if(ws[a]&&ws[a].t!=='s') ws[a].z=fmts[C]; }
   ws['!cols']=HEADERS.map((h,i)=>({wch: i===5?48: i===1?30: i===26?40: Math.max(12,Math.min(28,h.length))}));
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Dados Cadastro UN');
-  XLSX.writeFile(wb,`ROC_Base_de_Coleta_${stamp}.xlsx`); toast(`${list.length} registro(s) exportado(s).`);
+  XLSX.writeFile(wb,`ROC_Base_de_Coleta_${stamp}.xlsx`); toast(`${list.length} registro(s) exportado(s)${anonOn()?' · modo anônimo: sem e-mails':''}.`);
 }
 function exportCSV(list, stamp){
   const rowsA=[HEADERS,...exportRows(list).map(r=>r.map(v=> v instanceof Date ? dateBR(v.toISOString().slice(0,10)) : typeof v==='number' ? String(v).replace('.',',') : v))];
@@ -1133,6 +1148,7 @@ function openMenu(){
     <button class="btn w-full" style="width:100%;justify-content:flex-start" onclick="exportXLSX(true)">⬆️ Exportar só a seleção filtrada (${filtered().length})</button>
     <button class="btn btn-primary w-full" style="width:100%;justify-content:flex-start" onclick="closeModal('menuModal');openQR()">▦ QR Code da reunião (lojistas preenchem no celular)</button>
     <button class="btn w-full" style="width:100%;justify-content:flex-start" onclick="closeModal('menuModal');setLive(!SETTINGS.live)">📡 Reunião ao vivo: ${SETTINGS.live?'<b>LIGADA</b> (desligar)':'desligada (ligar)'}</button>
+    <button class="btn w-full" style="width:100%;justify-content:flex-start" onclick="closeModal('menuModal');toggleAnon()">🕶️ Modo anônimo: ${anonOn()?'<b>LIGADO</b> (mostrar nomes)':'desligado (ocultar nomes)'}</button>
     <button class="btn w-full" style="width:100%;justify-content:flex-start" onclick="closeModal('menuModal');syncFromSheet(false)">🔄 Sincronizar envios da planilha agora</button>
     <button class="btn btn-ai w-full" style="width:100%;justify-content:flex-start" onclick="closeModal('menuModal');aniaToggle(true)">✦ Abrir a AnIA (copiloto)</button>
     <button class="btn w-full" style="width:100%;justify-content:flex-start" onclick="openSettings()">⚙️ Administração · Rede, logomarca, relatório e AnIA</button>
@@ -1175,7 +1191,7 @@ let toastT; function toast(msg){ const t=document.getElementById('toast'); t.tex
 const SETTINGS_KEY='roc_settings_v1', META_KEY='roc_report_meta_v1', CHAT_KEY='roc_ania_chat_v1';
 const DEFAULT_SETTINGS = { rede:'', assinatura:'Gestão de Negócios · MS Consultoria', lema:'', refMes:'Dezembro/2025',
   claudeKey:'', claudeModel:'claude-sonnet-5-5', geminiKey:'', geminiModel:'gemini-2.5-flash',
-  profile:'GESTOR', muted:false, voice:'', continuous:false, logoReports:true };
+  profile:'GESTOR', muted:false, voice:'', continuous:false, logoReports:true, anon:true };
 function lsGet(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
 let SETTINGS = { ...DEFAULT_SETTINGS, ...lsGet(SETTINGS_KEY,{}) };
@@ -1184,7 +1200,8 @@ function saveSettings(){ if(!lsSet(SETTINGS_KEY,SETTINGS)) toast('Não foi poss�
    o layout da tabela "Dados Cadastro UN" nem a exportação Excel. */
 const getMeta = id => (lsGet(META_KEY,{})[id]) || {};
 function setMeta(id,m){ const all=lsGet(META_KEY,{}); all[id]={...(all[id]||{}),...m}; lsSet(META_KEY,all); }
-const displayName = r => getMeta(r.id).nome || storeName(r);
+const realName = r => getMeta(r.id).nome || realStoreName(r);   // nome real (relatório individual)
+const displayName = r => anonOn() ? anonLabel(r) : realName(r);
 
 /* =====================================================================
    V2 · MOTOR DO RELATÓRIO ROC (modelo "ROC – Indicadores de referência")
@@ -1247,7 +1264,7 @@ function idealScenario(r, ref){
 /* Monta todos os dados do relatório (números + textos do motor local) */
 function buildReport(id){
   const all=rows(); const r=all.find(x=>x.id===id); if(!r) return null;
-  const c=r.c, meta=getMeta(id), nome=meta.nome||storeName(r), ref=getRef(r,all);
+  const c=r.c, meta=anonOn()?{}:getMeta(id), nome=anonOn()?anonLabel(r):(meta.nome||realStoreName(r)), ref=getRef(r,all);   // V3.2: relatório também anônimo
   const comps=REPORT_KPIS.map(x=>{ const v=c[x.k], rv=ref?ref.vals[x.k]:NaN; return { ...x, v, rv, st:kpiStatus(x.k,v,rv) }; });
   const fx=FAIXAS.find(f=>f.code===c.faixaCode), b=FAIXA_BOUNDS[c.faixaCode];
   const faixaTxt = fx ? fx.label.replace(/^F\d\s*/,'').replace('até','-') : '—';
@@ -1475,11 +1492,11 @@ function openReport(id){
   const hasAI=aniaChain().length>0;
   document.getElementById('reportBody').innerHTML = `
     <div class="modal-head p-3 md:p-4">
-      <div class="flex items-center gap-3"><div class="flex-1 min-w-0"><div class="section-title">Relatório ROC · gerado pela AnIA</div><div class="font-bold text-lg truncate">${esc(d.nome)}</div></div>
+      <div class="flex items-center gap-3"><div class="flex-1 min-w-0"><div class="section-title">Relatório ROC · gerado pela AnIA</div><div class="font-bold text-lg truncate">${esc(anonOn()?anonLabel(d.r):d.nome)}</div></div>
         <button class="icon-btn" onclick="closeModal('reportModal')" aria-label="Fechar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="grid grid-cols-2 gap-2 mt-3">
-        <div><label class="fl" for="rp_nome">Nome da loja (aparece no relatório)</label><input id="rp_nome" value="${esc(getMeta(id).nome||'')}" placeholder="${esc(storeName(d.r))}"></div>
-        <div><label class="fl" for="rp_cnpj">CNPJ (opcional)</label><input id="rp_cnpj" value="${esc(getMeta(id).cnpj||'')}" placeholder="00.000.000/0000-00" inputmode="numeric" oninput="this.value=maskCNPJ(this.value)"></div>
+        <div><label class="fl" for="rp_nome">Nome da loja (aparece no relatório)</label><input id="rp_nome" value="${esc(anonOn()?'':getMeta(id).nome||'')}" placeholder="${esc(anonOn()?anonLabel(d.r)+' (anônimo)':realStoreName(d.r))}" ${anonOn()?'disabled':''}></div>
+        <div><label class="fl" for="rp_cnpj">CNPJ (opcional)</label><input id="rp_cnpj" value="${esc(anonOn()?'':getMeta(id).cnpj||'')}" placeholder="${anonOn()?'oculto (modo anônimo)':'00.000.000/0000-00'}" inputmode="numeric" oninput="this.value=maskCNPJ(this.value)" ${anonOn()?'disabled':''}></div>
       </div>
       <div class="flex flex-wrap gap-2 mt-3">
         <button class="btn" onclick="reportRegen(false)">↻ Atualizar (motor local)</button>
@@ -1488,14 +1505,14 @@ function openReport(id){
         <button class="btn" onclick="reportDownload()">⬇️ Baixar HTML</button>
         <button class="btn" onclick="reportNewTab()">↗ Nova aba</button>
       </div>
-      <div id="rpStatus" class="text-xs mut mt-2">${hasAI?'Texto do motor local. Use "Redigir com IA" para a AnIA reescrever as seções narrativas com o Claude/Gemini.':'Relatório gerado pelo motor ROC local (offline). Para redação por IA, configure uma chave em Menu › Administração.'}</div>
+      <div id="rpStatus" class="text-xs mut mt-2">${anonOn()?'🕶️ Modo anônimo: relatório identificado apenas pelo ID, sem nome, e-mail ou CNPJ. ':''}${hasAI?'Texto do motor local. Use "Redigir com IA" para a AnIA reescrever as seções narrativas com o Claude/Gemini.':'Relatório gerado pelo motor ROC local (offline). Para redação por IA, configure uma chave em Menu › Administração.'}</div>
     </div>
     <iframe id="reportFrame" title="Relatório ROC" style="width:100%;height:68vh;border:0;background:#fff;display:block"></iframe>`;
   openModal('reportModal'); reportPaint();
 }
 function maskCNPJ(v){ const d=String(v).replace(/\D/g,'').slice(0,14); return d.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2'); }
-function reportSaveMeta(){ if(!REPORT) return; const nome=document.getElementById('rp_nome').value.trim(), cnpj=document.getElementById('rp_cnpj').value.trim();
-  setMeta(REPORT.r.id,{nome,cnpj}); REPORT.nome=nome||storeName(REPORT.r); REPORT.cnpj=cnpj; }
+function reportSaveMeta(){ if(!REPORT||anonOn()) return; const nome=document.getElementById('rp_nome').value.trim(), cnpj=document.getElementById('rp_cnpj').value.trim();
+  setMeta(REPORT.r.id,{nome,cnpj}); REPORT.nome=nome||realStoreName(REPORT.r); REPORT.cnpj=cnpj; }
 function reportPaint(){ const f=document.getElementById('reportFrame'); if(f&&REPORT) f.srcdoc=renderReportHTML(REPORT); }
 async function reportRegen(useAI){
   if(!REPORT) return; reportSaveMeta();
@@ -1616,6 +1633,8 @@ function aniaRefresh(){ aniaEngineTag(); const box=document.getElementById('ania
 /* Localiza uma loja citada no texto (ID de 8 caracteres, nome do relatório ou parte do e-mail) */
 function findStore(t){ const all=rows(); const raw=String(t||'').toLowerCase(), nt=normTxt(t);
   let r=all.find(x=>raw.includes(String(x.id).toLowerCase())); if(r) return r;
+  r=all.find(x=>nt.includes(normTxt(anonLabel(x)))); if(r) return r;   // V3.1: código anônimo "Loja XXXX"
+  if(anonOn()) return null;
   r=all.find(x=>{ const n=normTxt(getMeta(x.id).nome||''); return n.length>=4&&nt.includes(n); }); if(r) return r;
   return all.find(x=>{ const n=normTxt(storeName(x)); return n.length>=5&&!n.startsWith('loja ')&&nt.includes(n); }) || null; }
 function findUF(t){ const nt=' '+normTxt(t).replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ')+' ';   // ignora pontuação ("Alagoas?")
@@ -2074,6 +2093,9 @@ async function syncFromSheet(silent){
 function setLive(on){ SETTINGS.live=!!on; saveSettings(); clearInterval(LIVE_T); LIVE_T=null;
   if(SETTINGS.live){ syncFromSheet(true); LIVE_T=setInterval(()=>{ if(!document.hidden) syncFromSheet(true); },15000); toast('📡 Reunião ao vivo: o painel atualiza a cada 15 segundos.'); }
   liveBadge(); }
+function anonBadge(){ const b=document.getElementById('anonBadge'); if(!b) return; const on=anonOn();
+  b.classList.toggle('off',!on); b.textContent=on?'🕶️ Anônimo':'👁️ Nomes visíveis'; b.title=on?'Modo anônimo ligado: lojas aparecem como "Loja XXXX". Clique para mostrar os nomes.':'Nomes reais visíveis. Clique para ligar o modo anônimo (recomendado ao projetar).'; }
+function toggleAnon(){ SETTINGS.anon=!anonOn(); saveSettings(); closeModal('detailModal'); render(); anonBadge(); toast(SETTINGS.anon?'🕶️ Modo anônimo ligado: seguro para projetar na reunião.':'👁️ Nomes reais visíveis. Evite projetar a tela assim.'); }
 function liveBadge(){ const b=document.getElementById('liveBadge'); if(!b) return; b.style.display=SETTINGS.live&&!LOJISTA?'inline-flex':'none';
   b.textContent = SYNC_BUSY ? '⟳ sincronizando' : `● AO VIVO${LAST_SYNC?' · '+LAST_SYNC.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}`; }
 /* Script do Apps Script com o passo a passo */
@@ -2125,6 +2147,16 @@ async function lojistaBoot(){
 function applyRemoteConfig(c){ ['rede','assinatura','lema','refMes'].forEach(k=>{ if(typeof c[k]==='string'&&c[k]) SETTINGS[k]=c[k].slice(0,80); });
   if(typeof c.logo==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,/.test(c.logo)) lsSet(LOGO_KEY,{src:c.logo,file:'rede',w:0,h:0,at:''}); else if(c.logo==='') { try{ localStorage.removeItem(LOGO_KEY); }catch(e){} }
   applyBrand(); }
+/* V3.2 · Perfis de participação no QR (Termos de Uso, item 3)
+   Observador (padrão): anônimo — sem e-mail; aparece só pelo ID. Evolução: identificado, com e-mail, para o Plano de Desenvolvimento. */
+const isEvolucao = o => /evolu/i.test(String(o||''));
+function ljPerfilCards(v){ const evo=isEvolucao(v.objetivo);
+  return `<div><label class="fl">Como você quer participar? *</label><div class="tip-cards" role="radiogroup" aria-label="Perfil de participação">
+    <label class="tip-card"><input type="radio" name="f_perfil" value="obs" ${evo?'':'checked'} onchange="ljSetPerfil(false)"><span><b>🕶️ Perfil Observador · anônimo</b><br><small>Compara sua loja com a média sem se identificar. Seus dados entram só pelo ID.</small></span></label>
+    <label class="tip-card"><input type="radio" name="f_perfil" value="evo" ${evo?'checked':''} onchange="ljSetPerfil(true)"><span><b>📈 Perfil Evolução · identificado</b><br><small>Quero o Plano de Desenvolvimento: autorizo a Rede e a consultoria a me identificar e contatar.</small></span></label>
+  </div></div>`; }
+function ljSetPerfil(evo){ const o=document.getElementById('f_obj'), w=document.getElementById('emailWrap'), e=document.getElementById('f_email');
+  if(o) o.value=evo?OBJETIVOS[1]:OBJETIVOS[0]; if(w) w.style.display=evo?'':'none'; if(e){ e.required=!!evo; if(!evo) e.value=''; } }
 const ljConsent = () => lsGet(LJ_CONSENT,null);
 function ljAccept(on){ if(on) lsSet(LJ_CONSENT,{at:new Date().toISOString(),versao:TERMOS_VERSAO}); else { try{ localStorage.removeItem(LJ_CONSENT); }catch(e){} } render(); }
 function ljNew(){ if(!ljConsent()){ toast('Aceite os termos para continuar.'); return; } openForm(); }
@@ -2158,7 +2190,7 @@ function lojistaRender(){
       <ul class="text-sm" style="padding-left:1.1rem;line-height:1.6;margin:0">
         <li>Seus dados entram no <b>benchmarking de forma anônima</b>: nenhuma informação que identifique a loja, o CNPJ ou os responsáveis é exibida a outros participantes.</li>
         <li>A performance individual não é compartilhada de forma identificada sem sua autorização.</li>
-        <li>O e-mail é usado apenas para a comunicação da Rede com você (Lei nº 13.709/18).</li>
+        <li>Por padrão você participa no <b>Perfil Observador</b>: <b>não pedimos e-mail</b> e sua loja aparece apenas por um <b>ID anônimo</b>.</li><li>Só no <b>Perfil Evolução</b> (opcional) o e-mail é pedido, para a Rede e a consultoria entrarem em contato (Lei nº 13.709/18).</li>
         <li>Você é responsável pela veracidade dos dados; o diagnóstico não garante resultados financeiros.</li></ul>
       <details class="text-xs mut mt-2"><summary style="cursor:pointer">Perfis de uso</summary><p class="mt-1"><b>Perfil Observador</b> (gratuito): compara sua posição com a média, mantendo a identidade protegida. <b>Perfil Evolução</b>: ao pedir o Plano de Desenvolvimento, você autoriza o cruzamento dos dados identificados para diagnóstico e contato da consultoria. Termos versão ${TERMOS_VERSAO} · MS Consultoria®.</p></details>
       <label class="check-opt mt-3" style="font-weight:700"><input type="checkbox" ${cons?'checked':''} onchange="ljAccept(this.checked)"> Li e aceito os termos</label>
@@ -2171,7 +2203,8 @@ function lojistaRender(){
 function ljStatusTxt(r){ return r._st==='ok'?'<span class="pos">✓ enviado à Rede</span>':r._st==='pend'?'⟳ enviando…':r._st==='erro'?'<span class="neg">envio pendente</span>':'somente neste celular'; }
 function ljResult(r){
   const c=r.c, d=buildReport(r.id), cov=c.cobertura;
-  const sendBox = r._st==='ok' ? `<div class="text-sm pos">✓ Dados enviados à Rede${EVENTO_QS?' · evento '+esc(EVENTO_QS):''}.</div>`
+  const perfilTxt = isEvolucao(r.objetivo) ? '📈 Perfil Evolução (identificado)' : `🕶️ Envio anônimo · ID ${esc(String(r.id).toUpperCase())}`;
+  const sendBox = r._st==='ok' ? `<div class="text-sm pos">✓ Dados enviados à Rede${EVENTO_QS?' · evento '+esc(EVENTO_QS):''}.</div><div class="text-xs mut mt-1">${perfilTxt}</div>`
     : r._st==='pend' ? '<div class="text-sm">⟳ Enviando seus dados à Rede…</div>'
     : r._st==='erro' ? `<div class="text-sm neg">Envio pendente (${esc(r._err||'sem conexão')}).</div><button class="btn mt-2" onclick="lojistaSend(DB.find(x=>x.id==='${ja(r.id)}'))">↻ Tentar enviar de novo</button>`
     : '<div class="text-sm mut">Resultado salvo somente neste celular.</div>';
@@ -2213,6 +2246,7 @@ load(); render();
 aniaSetProfile(SETTINGS.profile==='LOJISTA'?'LOJISTA':'GESTOR'); document.getElementById('aniaCont').checked=!!SETTINGS.continuous;
 fillVoices(); aniaVoiceUI(); aniaEngineTag(); applyBrand();   // V2: aplica a logomarca salva
 /* V3 · modo lojista (QR) ou painel do gestor (sincronização da planilha) */
+anonBadge();   // V3.1: estado do modo anônimo no topo
 if(LOJISTA) lojistaBoot();
 else { if(SETTINGS.scriptUrl&&SETTINGS.adminToken&&!DB.length) syncFromSheet(true);
   if(SETTINGS.live){ LIVE_T=setInterval(()=>{ if(!document.hidden) syncFromSheet(true); },15000); syncFromSheet(true); } liveBadge(); }
