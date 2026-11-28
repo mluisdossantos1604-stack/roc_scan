@@ -19,6 +19,9 @@
       fontFamily: { sans: ['Inter','system-ui','-apple-system','Segoe UI','Roboto','sans-serif'] }
     }}
   };
+  /* V3.3 · Tema claro/escuro: aplica o tema salvo ANTES de desenhar a página (evita o "piscar" do escuro para o claro) */
+  (function(){ try{ var s=JSON.parse(localStorage.getItem('roc_settings_v1')||'{}');
+    if(s.theme==='light'){ var h=document.documentElement; h.classList.remove('dark'); h.classList.add('light'); } }catch(e){} })();
 </script>
 <style>
   /* Estilos base de segurança (mantêm o app legível mesmo se o Tailwind CDN não carregar) */
@@ -162,12 +165,56 @@
   /* Modo lojista: só formulário e resultados (sem base, filtros, menu ou AnIA) */
   body.lj #searchRow, body.lj #filters, body.lj #activeChips, body.lj .hdr-act, body.lj nav, body.lj .fab, body.lj .ania-fab, body.lj #liveBadge, body.lj .ania-panel { display:none !important; }
   body.lj { padding-bottom:24px; } body.lj .btn { white-space:normal; text-align:center; }   /* V3: botões longos quebram linha no celular */ body.lj #app { max-width:640px; }
+  /* ===== V3.3 · Barra superior e menu inferior com cores por variável (antes eram estilos fixos na tag) ===== */
+  :root { --hdr:rgba(18,20,23,.92); --nav:#16191d; --track:#2a2f36; }
+  .app-hdr { background:var(--hdr); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .app-nav { background:var(--nav); border-top:1px solid var(--line); }
+  .theme-btn svg { width:18px; height:18px; }
+  /* ===== V3.3 · TEMA CLARO (html.light) — mesmas telas, paleta clara com contraste AA ===== */
+  html.light { --bg:#f3f5f8; --card:#ffffff; --card2:#f2f5f9; --line:#dbe2ea; --muted:#5f6b7a; --hdr:rgba(255,255,255,.94); --nav:#ffffff; --track:#e5eaf0; color-scheme:light; }
+  html.light, html.light body { color:#1f2937; }
+  html.light input, html.light select, html.light textarea { background:#fff; color:#111827; }
+  html.light .tap:hover { background:#f4f7fb; border-color:#c7d2de; }
+  html.light .b-green { background:rgba(22,163,74,.12); color:#15803d; border-color:rgba(22,163,74,.35); }
+  html.light .b-red { background:rgba(220,38,38,.1); color:#b91c1c; border-color:rgba(220,38,38,.35); }
+  html.light .b-amber { background:rgba(217,119,6,.12); color:#b45309; border-color:rgba(217,119,6,.4); }
+  html.light .b-gray { background:#eef2f6; color:#334155; border-color:#d5dde6; }
+  html.light .pos { color:#15803d; } html.light .neg { color:#b91c1c; }
+  html.light .bar, html.light .thermo { background:var(--track); }
+  html.light .thermo .mark { background:#1f2937; } html.light .thermo .mark::after { color:#334155; }
+  html.light .btn { color:#1f2937; } html.light .btn:hover { background:#e8edf3; }
+  html.light .btn-primary { color:#06210f; } html.light .btn-primary:hover { background:#16a34a; }
+  html.light .btn-danger { color:#b91c1c; background:rgba(220,38,38,.08); }
+  html.light .icon-btn { color:#334155; } html.light .icon-btn:hover { background:#e8edf3; color:#0f172a; }
+  html.light .chip { color:#334155; }
+  html.light .rank-num { background:#e8edf3; color:#334155; }
+  html.light .fab { box-shadow:0 10px 25px rgba(34,197,94,.3), 0 2px 6px rgba(0,0,0,.15); }
+  html.light .modal-bg { background:rgba(15,23,42,.45); }
+  html.light .tip-cards { background:#f6f8fb; }
+  html.light .tip-card { background:#fff; border-color:#cfd8e3; color:#334155; } html.light .tip-card:hover { border-color:#9aa8b8; }
+  html.light .tip-card:has(input:checked) { background:#ecfdf5; border-color:#16a34a; color:#064e3b; }
+  html.light .tip-card small { color:#64748b; } html.light .tip-card:has(input:checked) small { color:#065f46; }
+  html.light .check-opt:has(input:checked) { background:rgba(22,163,74,.08); }
+  html.light .live-row { border-bottom-color:#e2e8f0; }
+  html.light .ania-panel { background:#fbfaff; box-shadow:-20px 0 40px rgba(15,23,42,.15); }
+  html.light .ania-head { background:linear-gradient(135deg,rgba(109,40,217,.10),rgba(15,118,110,.07)); }
+  html.light .ania-tag { background:#f1edff; color:#5b21b6; border-color:#c4b5fd; }
+  html.light .an-seg { background:#eef1f6; } html.light .an-seg button { color:#475569; } html.light .an-seg button.on { color:#fff; }
+  html.light .an-hi { background:#fff; color:#334155; } html.light .an-hi a, html.light .an-b a { color:#4338ca; }
+  html.light .an-msg.ania .an-b { background:#f1f4f8; color:#1f2937; }
+  html.light .an-chip { color:#5b21b6; background:rgba(109,40,217,.07); border-color:#c4b5fd; }
+  html.light .an-act { color:#0f766e; } html.light .an-foot { background:#fbfaff; }
+  html.light .an-mic { background:#eef1f6; color:#1f2937; }
+  html.light .btn-ai { color:#5b21b6; background:rgba(109,40,217,.07); }
+  html.light .anon-badge { color:#5b21b6; } html.light .anon-badge.off { color:#92400e; }
+  html.light .live-badge { color:#b91c1c; }
+  html.light .uf-row.open { border-color:#16a34a; }
 </style>
 </head>
 <body>
 
 <!-- ============ BARRA SUPERIOR ============ -->
-<header class="sticky top-0 z-30" style="background:rgba(18,20,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)">
+<header class="sticky top-0 z-30 app-hdr">
   <div class="max-w-6xl mx-auto px-3 md:px-6 pt-3 pb-2">
     <div class="flex items-center gap-2">
       <div class="flex items-center justify-center rounded-xl font-black text-sm" style="width:38px;height:38px;background:linear-gradient(135deg,#22c55e,#14b8a6);color:#06210f;flex-shrink:0">ROC</div>
@@ -182,6 +229,8 @@
       <!-- V3.1: selo do modo anônimo (clique alterna) -->
       <button id="anonBadge" class="anon-badge" onclick="toggleAnon()" title="Alternar modo anônimo"></button>
       <button id="liveBadge" class="live-badge" onclick="setLive(false)" title="Parar a sincronização ao vivo" style="display:none"></button>
+      <!-- V3.3: alterna modo claro/escuro (visível também no modo lojista) -->
+      <button id="themeBtn" class="icon-btn theme-btn" onclick="toggleTheme()" title="Alternar modo claro/escuro" aria-label="Alternar modo claro/escuro"></button>
       <button class="icon-btn hdr-act" title="Importar Excel/CSV" onclick="document.getElementById('fileInput').click()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
       </button>
@@ -219,7 +268,7 @@
 </button>
 
 <!-- ============ MENU INFERIOR ============ -->
-<nav class="fixed bottom-0 left-0 right-0 z-40" style="background:#16191d;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)">
+<nav class="fixed bottom-0 left-0 right-0 z-40 app-nav" style="padding-bottom:env(safe-area-inset-bottom)">
   <div class="max-w-6xl mx-auto flex" id="bottomNav"></div>
 </nav>
 
@@ -242,6 +291,9 @@
       <button class="an-chip" onclick="aniaQuick('Ranking de lucratividade')">Ranking</button>
       <button class="an-chip" onclick="aniaQuick('Como está a cobertura do ponto de equilíbrio?')">Break-even</button>
       <button class="an-chip" onclick="aniaQuick('Gere o relatório desta loja')">📄 Relatório da loja</button>
+      <button class="an-chip" onclick="aniaQuick('Quais as prioridades e dicas de gestão?')">💡 Dicas de gestão</button>
+      <button class="an-chip" onclick="aniaQuick('E se o faturamento aumentar 10%?')">🧮 Simular</button>
+      <button class="an-chip" onclick="aniaQuick('Quanto cada loja precisa faturar?')">🎯 Metas</button>
     </div>
   </div>
   <div id="aniaChat" class="an-chat" role="log" aria-live="polite" aria-label="Conversa com a AnIA"></div>
@@ -266,7 +318,7 @@
 <!-- V3 · Código do Google Apps Script (copiado pela Administração; type="text/plain" = não executa no navegador) -->
 <script type="text/plain" id="gasCode">
 /**
- * ROC Base de Coleta · Coleta por QR Code (Google Apps Script) · v1
+ * ROC Base de Coleta · Coleta por QR Code (Google Apps Script) · v2
  * MS Consultoria · Inteligência Comercial
  *
  * INSTALAÇÃO (uma vez, ~5 minutos):
@@ -280,6 +332,12 @@
  * As respostas vão para a aba "ROC_QR_Envios" (separada da tabela usada pelo AppSheet, para não
  * interferir nas fórmulas dele). A aba "ROC_Config" guarda o nome e a logomarca da Rede.
  * Leitura completa (com e-mails) exige o token; o lojista recebe apenas o benchmarking anônimo.
+ *
+ * v2 (V3.3 do ROC) · NOVO ESTUDO: o botão "Iniciar novo estudo" da Administração (com o token) renomeia
+ * a aba ROC_QR_Envios para "Estudo_<evento>_<data>" (arquivo do estudo anterior, nada é apagado) e
+ * cria uma aba ROC_QR_Envios nova e vazia, com os mesmos cabeçalhos, no mesmo lugar da planilha.
+ * ATUALIZAÇÃO a partir da v1: cole este código, salve e use Implantar › Gerenciar implantações ›
+ * Editar (lápis) › Versão: Nova versão › Implantar. A URL /exec e o token continuam os mesmos.
  */
 var SHEET_ENVIOS = 'ROC_QR_Envios';
 var SHEET_CONFIG = 'ROC_Config';
@@ -303,7 +361,7 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   try {
     var a = p.action || 'ping';
-    if (a === 'ping') return out_({ ok: true, app: 'ROC', versao: 1, envios: Math.max(0, sheetEnvios_().getLastRow() - 1) });
+    if (a === 'ping') return out_({ ok: true, app: 'ROC', versao: 2, envios: Math.max(0, sheetEnvios_().getLastRow() - 1), recursos: ['novoEstudo'] });
     if (a === 'config') return out_({ ok: true, config: readConfig_() });
     if (a === 'bench') return out_({ ok: true, bench: bench_(p.ev || '') });
     if (a === 'list') { checkToken_(p.token); return out_({ ok: true, rows: listRows_(p.ev || '') }); }
@@ -317,6 +375,7 @@ function doPost(e) {
     if (body.action === 'submit') { var id = submit_(body); return out_({ ok: true, id: id, bench: bench_(String(body.evento || '')) }); }
     if (body.action === 'config') { checkToken_(body.token); writeConfig_(body.config || {}); return out_({ ok: true }); }
     if (body.action === 'auth') { checkToken_(body.token); return out_({ ok: true }); }
+    if (body.action === 'novoEstudo') { checkToken_(body.token); return out_(novoEstudo_(body)); }   // v2
     return out_({ ok: false, error: 'Ação desconhecida.' });
   } catch (err) { return out_({ ok: false, error: String(err && err.message || err) }); }
 }
@@ -348,6 +407,24 @@ function submit_(b) {
     sh.appendRow(clean);
   } finally { lock.releaseLock(); }
   return id;
+}
+
+/* ---------- v2 · Novo estudo: arquiva a aba de envios e cria outra vazia (nada é apagado) ---------- */
+function novoEstudo_(b) {
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = sheetEnvios_(), linhas = Math.max(0, sh.getLastRow() - 1);
+    if (linhas === 0) return { ok: true, arquivada: false, arquivo: '', linhas: 0 };   // aba já vazia: só mantém
+    var tz = Session.getScriptTimeZone(), quando = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HHmm');
+    var ev = String(b.anterior || '').replace(/[:\\\/?*\[\]']/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) || 'sem-evento';
+    var base = ('Estudo_' + ev + '_' + quando).slice(0, 95), nome = base, k = 2;
+    while (ss.getSheetByName(nome)) nome = base + ' (' + (k++) + ')';   // nome único
+    var idx = sh.getIndex();
+    sh.setName(nome);                                                   // a aba antiga vira o arquivo do estudo
+    var nova = ss.insertSheet(SHEET_ENVIOS, idx - 1);                   // aba nova no mesmo lugar
+    nova.appendRow(HEADERS); nova.setFrozenRows(1);
+    return { ok: true, arquivada: true, arquivo: nome, linhas: linhas };
+  } finally { lock.releaseLock(); }
 }
 
 /* ---------- Leitura completa (gestor, com token) ---------- */
@@ -594,7 +671,12 @@ function go(id){ state.view=id; window.scrollTo({top:0}); render(); }
 
 function destroyCharts(){ Object.values(state.charts).forEach(c=>{ try{c.destroy()}catch(e){} }); state.charts={}; }
 const hasChart = () => typeof window.Chart !== 'undefined';
-if (hasChart()) { Chart.defaults.color='#8b929c'; Chart.defaults.borderColor='#2d323a'; Chart.defaults.font.family='Inter,system-ui,sans-serif'; }
+/* V3.3 · Paleta dos gráficos por tema (grade, bordas e trilho do medidor acompanham claro/escuro) */
+const themeNow = () => document.documentElement.classList.contains('light') ? 'light' : 'dark';
+const TC = () => themeNow()==='light' ? { text:'#475569', grid:'#e2e8f0', line:'#dbe2ea', card:'#ffffff', track:'#e5eaf0' }
+                                      : { text:'#8b929c', grid:'#262b32', line:'#2d323a', card:'#1b1e23', track:'#2a2f36' };
+function chartTheme(){ if(!hasChart()) return; const t=TC(); Chart.defaults.color=t.text; Chart.defaults.borderColor=t.line; Chart.defaults.font.family='Inter,system-ui,sans-serif'; }
+chartTheme();
 
 function render(){
   destroyCharts();
@@ -681,7 +763,7 @@ function viewRaioX(app,data){
     <div class="grid md:grid-cols-2 gap-2 md:gap-3">${sorted.map(r=>storeCard(r)).join('')}</div>`;
   if(hasChart()){
     const vals=[cmv,cf,Math.max(ml,0)]; const labels=['CMV','Custo fixo estimado','Sobra (margem líquida)'];
-    state.charts.comp=new Chart(document.getElementById('chComp'),{type:'doughnut',data:{labels,datasets:[{data:vals,backgroundColor:['#64748b','#f59e0b',ml>=0?'#22c55e':'#ef4444'],borderColor:'#1b1e23',borderWidth:3}]},
+    state.charts.comp=new Chart(document.getElementById('chComp'),{type:'doughnut',data:{labels,datasets:[{data:vals,backgroundColor:['#64748b','#f59e0b',ml>=0?'#22c55e':'#ef4444'],borderColor:TC().card,borderWidth:3}]},
       options:{maintainAspectRatio:false,cutout:'64%',plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:10,font:{size:11}}},tooltip:{callbacks:{label:c=>` ${c.label}: ${brl(c.raw)} (${pct(div(c.raw,fat)*100)})`}}}}});
   }
 }
@@ -719,7 +801,7 @@ function viewUF(app,data){
   if(hasChart()){
     const net=all.avg;
     state.charts.uf=new Chart(document.getElementById('chUF'),{type:'bar',data:{labels:ufs.map(g=>g.uf),datasets:[{data:ufs.map(g=>+g.avg.toFixed(2)),backgroundColor:ufs.map(g=>g.avg>=net?'#22c55e':'#f59e0b'),borderRadius:6,barThickness:22}]},
-      options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+pct(c.raw)}}},scales:{x:{beginAtZero:true,ticks:{callback:v=>v+'%'},grid:{color:'#262b32'}},y:{grid:{display:false}}},
+      options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+pct(c.raw)}}},scales:{x:{beginAtZero:true,ticks:{callback:v=>v+'%'},grid:{color:TC().grid}},y:{grid:{display:false}}},
       onClick:(e,els)=>{ if(els.length){ toggleUF(ufs[els[0].index].uf, true); } }}});
   }
 }
@@ -786,7 +868,7 @@ function viewTermo(app,data){
       </div>`).join('')}</div>`;
   if(hasChart()){
     const v=ok(cov)?Math.min(cov,200):0;
-    state.charts.g=new Chart(document.getElementById('chGauge'),{type:'doughnut',data:{datasets:[{data:[v,200-v],backgroundColor:[cov>=120?'#22c55e':cov>=100?'#84cc16':cov>=85?'#f59e0b':'#ef4444','#2a2f36'],borderWidth:0}]},
+    state.charts.g=new Chart(document.getElementById('chGauge'),{type:'doughnut',data:{datasets:[{data:[v,200-v],backgroundColor:[cov>=120?'#22c55e':cov>=100?'#84cc16':cov>=85?'#f59e0b':'#ef4444',TC().track],borderWidth:0}]},
       options:{maintainAspectRatio:false,rotation:-90,circumference:180,cutout:'76%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
   }
 }
@@ -816,12 +898,12 @@ function viewMargem(app,data){
             <div class="text-xs mut">LB ${brl(r.c.lb)} − CF ${brl(r.c.cf)}</div></div>
           <div class="text-right"><div class="font-extrabold ${moneyCls(r.c.ml)}">${brl(r.c.ml)}</div><div class="text-xs ${moneyCls(r.c.ml)}">${pct(r.c.mlPct)} do fat.</div></div>
         </div>
-        <div class="bar mt-2.5" style="background:#23272e"><span style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#4b5563"></span><i style="position:absolute;top:0;bottom:0;${neg?`right:50%;width:${w}%;background:#ef4444`:`left:50%;width:${w}%;background:#22c55e`}"></i></div>
+        <div class="bar mt-2.5" style="background:var(--track)"><span style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--muted)"></span><i style="position:absolute;top:0;bottom:0;${neg?`right:50%;width:${w}%;background:#ef4444`:`left:50%;width:${w}%;background:#22c55e`}"></i></div>
       </div>`;}).join('')}</div>`;
   if(hasChart()){
     state.charts.ml=new Chart(document.getElementById('chML'),{type:'bar',data:{labels:s.map(storeName),datasets:[{data:s.map(r=>+(r.c.ml||0).toFixed(2)),backgroundColor:s.map(r=>r.c.ml>=0?'#22c55e':'#ef4444'),borderRadius:5,barThickness:18}]},
       options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+brl(c.raw)+' ('+pct(s[c.dataIndex].c.mlPct)+')'}}},
-      scales:{x:{ticks:{callback:v=>brlK(v)},grid:{color:'#262b32'}},y:{grid:{display:false},ticks:{font:{size:11}}}},onClick:(e,els)=>{ if(els.length) openDetail(s[els[0].index].id); }}});
+      scales:{x:{ticks:{callback:v=>brlK(v)},grid:{color:TC().grid}},y:{grid:{display:false},ticks:{font:{size:11}}}},onClick:(e,els)=>{ if(els.length) openDetail(s[els[0].index].id); }}});
   }
 }
 
@@ -919,7 +1001,8 @@ function openDetail(id){
   openModal('detailModal');
 }
 function askDelete(id){
-  document.getElementById('detailActions').innerHTML = `<span class="text-sm mr-auto self-center">Excluir o registro <b>#${esc(id)}</b>? Essa ação não pode ser desfeita.</span>
+  const sheetOn = SETTINGS.scriptUrl && SETTINGS.adminToken;   // V3.3: avisa que o envio vindo da planilha volta na próxima sincronização
+  document.getElementById('detailActions').innerHTML = `<span class="text-sm mr-auto self-center">Excluir o registro <b>#${esc(id)}</b>? Essa ação não pode ser desfeita.${sheetOn?'<br><span class="text-xs mut">Se este envio veio da planilha (QR Code), apague também a linha dele na aba ROC_QR_Envios; senão ele volta na próxima sincronização.</span>':''}</span>
     <button class="btn" onclick="openDetail('${ja(id)}')">Cancelar</button><button class="btn btn-danger" onclick="doDelete('${ja(id)}')">Sim, excluir</button>`;
 }
 function doDelete(id){ DB=DB.filter(r=>r.id!==id); save(); closeModal('detailModal'); render(); toast('Registro excluído.'); }
@@ -1149,6 +1232,7 @@ function openMenu(){
     <button class="btn btn-primary w-full" style="width:100%;justify-content:flex-start" onclick="closeModal('menuModal');openQR()">▦ QR Code da reunião (lojistas preenchem no celular)</button>
     <button class="btn w-full" style="width:100%;justify-content:flex-start" onclick="closeModal('menuModal');setLive(!SETTINGS.live)">📡 Reunião ao vivo: ${SETTINGS.live?'<b>LIGADA</b> (desligar)':'desligada (ligar)'}</button>
     <button class="btn w-full" style="width:100%;justify-content:flex-start" onclick="closeModal('menuModal');toggleAnon()">🕶️ Modo anônimo: ${anonOn()?'<b>LIGADO</b> (mostrar nomes)':'desligado (ocultar nomes)'}</button>
+    <button class="btn w-full" style="width:100%;justify-content:flex-start" onclick="closeModal('menuModal');toggleTheme()">${themeNow()==='light'?'🌙 Tema: claro (mudar para escuro)':'☀️ Tema: escuro (mudar para claro)'}</button>
     <button class="btn w-full" style="width:100%;justify-content:flex-start" onclick="closeModal('menuModal');syncFromSheet(false)">🔄 Sincronizar envios da planilha agora</button>
     <button class="btn btn-ai w-full" style="width:100%;justify-content:flex-start" onclick="closeModal('menuModal');aniaToggle(true)">✦ Abrir a AnIA (copiloto)</button>
     <button class="btn w-full" style="width:100%;justify-content:flex-start" onclick="openSettings()">⚙️ Administração · Rede, logomarca, relatório e AnIA</button>
@@ -1191,11 +1275,22 @@ let toastT; function toast(msg){ const t=document.getElementById('toast'); t.tex
 const SETTINGS_KEY='roc_settings_v1', META_KEY='roc_report_meta_v1', CHAT_KEY='roc_ania_chat_v1';
 const DEFAULT_SETTINGS = { rede:'', assinatura:'Gestão de Negócios · MS Consultoria', lema:'', refMes:'Dezembro/2025',
   claudeKey:'', claudeModel:'claude-sonnet-5-5', geminiKey:'', geminiModel:'gemini-2.5-flash',
-  profile:'GESTOR', muted:false, voice:'', continuous:false, logoReports:true, anon:true };
+  profile:'GESTOR', muted:false, voice:'', continuous:false, logoReports:true, anon:true, theme:'dark' };   // V3.3: theme = 'dark' | 'light'
 function lsGet(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(e){ return false; } }
 let SETTINGS = { ...DEFAULT_SETTINGS, ...lsGet(SETTINGS_KEY,{}) };
 function saveSettings(){ if(!lsSet(SETTINGS_KEY,SETTINGS)) toast('Não foi possível gravar as configurações neste navegador.'); aniaEngineTag(); if(typeof applyBrand==='function') applyBrand(); }
+/* V3.3 · TEMA CLARO/ESCURO — preferência salva neste navegador (painel do gestor e celular do lojista).
+   A classe "light" no <html> troca as variáveis de cor; os gráficos são redesenhados com a paleta do tema. */
+const ICON_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const ICON_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+function themeUI(){ const light=themeNow()==='light', b=document.getElementById('themeBtn');
+  if(b){ b.innerHTML=light?ICON_MOON:ICON_SUN; b.title=light?'Mudar para o modo escuro':'Mudar para o modo claro'; b.setAttribute('aria-pressed',light?'true':'false'); }
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute('content',light?'#ffffff':'#121417'); }
+function applyTheme(mode){ const light=mode==='light', h=document.documentElement;
+  h.classList.toggle('light',light); h.classList.toggle('dark',!light);
+  SETTINGS.theme=light?'light':'dark'; lsSet(SETTINGS_KEY,SETTINGS); chartTheme(); themeUI(); render(); }
+function toggleTheme(){ applyTheme(themeNow()==='light'?'dark':'light'); toast(themeNow()==='light'?'☀️ Modo claro ativado.':'🌙 Modo escuro ativado.'); }
 /* Dados complementares do relatório (nome da loja e CNPJ) ficam separados da base para não alterar
    o layout da tabela "Dados Cadastro UN" nem a exportação Excel. */
 const getMeta = id => (lsGet(META_KEY,{})[id]) || {};
@@ -1562,10 +1657,12 @@ const ANIA_ACTIONS=['GO_VIEW','FILTER_UF','FILTER_FAIXA','FILTER_TIPOLOGIA','CLE
 const ANIA_TOOL={ name:'executar_acao', description:'Executa uma ação na interface do ROC Base de Coleta. Use somente quando o usuário pedir. GO_VIEW(value=raiox|uf|geral|termo|margem), FILTER_UF(value=sigla ou vazio), FILTER_FAIXA(value=F1|F2|F3 ou vazio), FILTER_TIPOLOGIA(value=nome da tipologia ou vazio), CLEAR_FILTERS, OPEN_STORE(value=id da loja), OPEN_REPORT(value=id da loja — gera o Relatório ROC), OPEN_UF(value=sigla — Raio-X do estado), NEW_RECORD, EXPORT_XLSX.',
   input_schema:{ type:'object', properties:{ action:{type:'string', enum:ANIA_ACTIONS}, value:{type:'string'} }, required:['action'] } };
 const ANIA_SYSTEM=`Você é a AnIA, copiloto estratégica do app ROC Base de Coleta (Raio-X Operacional Comercial) da MS Consultoria, para o varejo de materiais de construção (MatCon).
-Regras: responda em português do Brasil, de forma objetiva (até ~170 palavras, use listas curtas); use SOMENTE os dados do AnIAContextJSON; nunca invente números; formate moeda como R$ 1.234,56 e percentuais com 2 casas (33,89%).
+Regras: responda em português do Brasil, de forma objetiva (até ~230 palavras, use listas curtas); use SOMENTE os dados do AnIAContextJSON; nunca invente números; formate moeda como R$ 1.234,56 e percentuais com 2 casas (33,89%).
 Fórmulas: Lucro Bruto = Faturamento − CMV; % Lucratividade Bruta = LB ÷ Faturamento; Ponto de Equilíbrio = Custo Fixo da faixa ÷ % Lucratividade; Gap = Faturamento − PE; Sobra = LB − Custo Fixo (F1 R$ 55.000, F2 R$ 120.000, F3 R$ 230.000).
 Perfil GESTOR: visão de rede, comparação entre lojas e UFs, prioridades. Perfil LOJISTA: linguagem simples, foco na própria loja e em ações práticas.
-Para operar a tela (navegar, filtrar, abrir loja, gerar relatório) use a ferramenta executar_acao. Para relatório de uma loja, use OPEN_REPORT com o id. Sem a ferramenta, inclua no fim um JSON {"action":"...","value":"..."}.`;
+Para operar a tela (navegar, filtrar, abrir loja, gerar relatório) use a ferramenta executar_acao. Para relatório de uma loja, use OPEN_REPORT com o id. Sem a ferramenta, inclua no fim um JSON {"action":"...","value":"..."}.
+V3.3 · COMO RESPONDER (consultoria de gestão): (1) diagnóstico com os números do contexto; (2) por que isso importa para o caixa; (3) até 3 ações práticas de gestão, cada uma com o quê fazer, quem faz, prazo sugerido e o indicador a acompanhar, inspiradas em "dicasGestao" e adequadas à tipologia da loja. Compare sempre com a referência ROC (F1/F2) ou com a média dos pares (F3) indicada em cada loja ("referencia").
+Leituras padrão: cobertura < 85% crítico, 85–99% alerta, 100–119% atenção, ≥ 120% saudável; lucratividade verde ≥ 32%, âmbar 28–32%, vermelho < 28%; "dentroDaFaixa": false = revisar o enquadramento. Para simulações ("e se…"), mantenha as demais variáveis e mostre antes → depois (sobra, ponto de equilíbrio e cobertura). Respeite o modo anônimo: use apenas os nomes que vierem no contexto.`;
 function aniaHistory(){ const out=[]; ANIA.chat.slice(-16).forEach(m=>{ const role=m.role==='user'?'user':'assistant'; const last=out[out.length-1];
   if(last&&last.role===role) last.content+='\n'+m.text; else out.push({role,content:m.text}); }); while(out.length&&out[0].role!=='user') out.shift(); return out; }
 async function askClaude(system,messages,maxTokens,tools){
@@ -1610,7 +1707,7 @@ const UF_NOMES = {AC:'acre',AL:'alagoas',AP:'amapa',AM:'amazonas',BA:'bahia',CE:
 function aniaToggle(force){ ANIA.open = force===undefined ? !ANIA.open : !!force; const p=document.getElementById('aniaPanel');
   p.classList.toggle('open',ANIA.open); p.setAttribute('aria-hidden',ANIA.open?'false':'true');
   if(ANIA.open){ aniaRefresh(); aniaRenderChat(); setTimeout(()=>document.getElementById('aniaQ').focus(),150); if(!ANIA.chat.length) aniaWelcome(); } else aniaStopSpeech(); }
-function aniaWelcome(){ aniaAdd('ania',`Olá! Eu sou a <b>AnIA</b>, sua copiloto do ROC. Posso resumir a rede, apontar lojas no prejuízo, comparar UFs, explicar indicadores e <b>gerar o Relatório ROC</b> de qualquer loja (ex.: “gere o relatório da loja ${esc(DB[0]?.id||'')}”).`,false); }
+function aniaWelcome(){ aniaAdd('ania',`Olá! Eu sou a <b>AnIA</b>, sua copiloto do ROC. Posso resumir a rede, apontar lojas no prejuízo, comparar lojas, UFs, faixas e tipologias, <b>simular cenários</b> (“e se o ticket subir 10%?”), calcular <b>metas</b>, explicar indicadores, dar <b>dicas de gestão</b> e <b>gerar o Relatório ROC</b> de qualquer loja (ex.: “gere o relatório da loja ${esc(DB[0]?.id||'')}”).`,false); }
 function aniaEngineTag(){ const e=document.getElementById('aniaEngine'); if(!e) return; const ch=aniaChain();
   e.textContent = ch[0]==='claude'?'MOTOR: CLAUDE + CONTEXTO':ch[0]==='gemini'?'MOTOR: GEMINI + CONTEXTO':'MOTOR: LOCAL OFFLINE'; }
 function aniaSetProfile(p){ SETTINGS.profile=p; saveSettings(); document.getElementById('anProfG').classList.toggle('on',p==='GESTOR'); document.getElementById('anProfL').classList.toggle('on',p==='LOJISTA'); aniaRefresh(); }
@@ -1638,7 +1735,9 @@ function findStore(t){ const all=rows(); const raw=String(t||'').toLowerCase(), 
   r=all.find(x=>{ const n=normTxt(getMeta(x.id).nome||''); return n.length>=4&&nt.includes(n); }); if(r) return r;
   return all.find(x=>{ const n=normTxt(storeName(x)); return n.length>=5&&!n.startsWith('loja ')&&nt.includes(n); }) || null; }
 function findUF(t){ const nt=' '+normTxt(t).replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ')+' ';   // ignora pontuação ("Alagoas?")
-  for(const [uf,nome] of Object.entries(UF_NOMES).sort((a,b)=>b[1].length-a[1].length)) if(nt.includes(' '+nome+' ')) return uf;
+  for(const [uf,nome] of Object.entries(UF_NOMES).sort((a,b)=>b[1].length-a[1].length)){
+    if(uf==='PA'){ if(/(^|[^a-zà-ú])pará([^a-zà-ú]|$)/i.test(String(t)) || / (estado|uf) do para /.test(nt)) return 'PA'; continue; }   // V3.3: "dicas para…" não é o Pará
+    if(nt.includes(' '+nome+' ')) return uf; }
   const m=String(t).match(/\b([A-Z]{2})\b/g)||[]; for(const x of m) if(UFS.includes(x)) return x;
   const m2=nt.match(/\b(?:uf|estado)\s+([a-z]{2})\b/); if(m2&&UFS.includes(m2[1].toUpperCase())) return m2[1].toUpperCase();
   return null; }
@@ -1681,42 +1780,232 @@ function aniaCommand(q){
     if(/raio.?x do lucro|visao geral|inicio|painel/.test(t)) return aniaExec({action:'GO_VIEW',value:'raiox'});
     const u=findUF(q); if(u&&/\b(raio.?x|estado|uf)\b/.test(t)) return aniaExec({action:'OPEN_UF',value:u}); }
   return null; }
-/* Motor local offline: responde com base nos dados da seleção */
+/* =====================================================================
+   V3.3 · AnIA — MOTOR LOCAL AMPLIADO (resultados + dicas de gestão)
+   Responde offline sobre: loja, comparação entre lojas, simulações ("e se…"),
+   metas e ponto de equilíbrio, faixas, UFs, tipologias, lojas fora da faixa,
+   destaques, rankings por indicador, glossário e prioridades de gestão.
+   ===================================================================== */
+/* Biblioteca de dicas de gestão por indicador (usada no motor local e enviada à IA) */
+const DICAS = {
+  ticket:   { nome:'Ticket Médio', mede:'quanto cada cliente deixa, em média, por compra', f:'Faturamento ÷ Nº de pedidos', key:'ticket', hb:true, t:'brl', d:[
+    'Monte kits por etapa da obra, por exemplo {KIT}, e deixe-os prontos e sinalizados no balcão.',
+    'Apresente sempre 3 opções (econômico · padrão · premium), começando pela padrão.',
+    'Checklist do complemento: a cada item principal, o vendedor oferece 2 acessórios da mesma obra.',
+    'Meta semanal de ticket por vendedor, com bônus para quem superar a referência da faixa.'] },
+  fatVend:  { nome:'Faturamento por Vendedor', mede:'a produtividade comercial da equipe de vendas', f:'Faturamento ÷ Nº de vendedores', key:'fatVend', hb:true, t:'brl', d:[
+    'Quadro semanal por vendedor (venda, ticket e conversão de orçamentos), visível para a equipe.',
+    'Roteiro de atendimento consultivo: perguntar a etapa da obra e orçar a etapa completa.',
+    'Retomar orçamentos não fechados em até 48 h pelo WhatsApp, com lista diária de retorno.',
+    'Ajustar escalas aos horários de pico antes de pensar em contratar.'] },
+  fatFunc:  { nome:'Faturamento por Funcionário', mede:'a eficiência de toda a estrutura (vendas, caixa, depósito e administração)', f:'Faturamento ÷ Nº de funcionários', key:'fatFunc', hb:true, t:'brl', d:[
+    'Polivalência: caixa, expedição e venda cobrindo picos, em vez de funções isoladas.',
+    'Automatizar tarefas repetitivas (orçamento, cadastro, cobrança) antes de contratar.',
+    'Dimensionar a equipe pela curva de movimento por hora e dia da semana.'] },
+  fatM2:    { nome:'Faturamento por m²', mede:'quanto cada metro quadrado da área de vendas rende', f:'Faturamento ÷ Área de vendas (m²)', key:'fatM2', hb:true, t:'brl', d:[
+    'Curva ABC por setor: trocar áreas "frias" por categorias de maior giro e margem.',
+    'Itens de maior margem na altura dos olhos e pontas de gôndola com ofertas da semana.',
+    'Pontos de impulso no caminho do caixa (miúdos, EPIs, acessórios, químicos).',
+    'Avaliar se parte da área pode virar showroom de parceiro, depósito ou ser sublocada.'] },
+  vendasM2: { nome:'Vendas (pedidos) por m²', mede:'o fluxo de clientes em relação ao tamanho da loja', f:'Nº de pedidos ÷ Área de vendas (m²)', key:'vendasM2', hb:true, t:'n2', d:[
+    'Perfil completo no Google (fotos, horário, WhatsApp) e pedido ativo de avaliações.',
+    'Programa de parceiros de obra (pedreiros, pintores, eletricistas, encanadores) com indicação.',
+    'Ofertas semanais nas redes sociais do bairro e lista de transmissão no WhatsApp.',
+    'Fachada e sinalização externa claras, com a categoria-âncora visível da rua.'] },
+  lucr:     { nome:'% Lucratividade Bruta', mede:'quanto sobra de cada R$ 100 vendidos depois de pagar a mercadoria', f:'(Faturamento − CMV) ÷ Faturamento', key:'lucr', hb:true, t:'pct', d:[
+    'Recalcular o markup por categoria, começando pela curva A e pelos itens pouco sensíveis a preço.',
+    'Trocar desconto linear por desconto progressivo nos complementos, onde a margem é maior.',
+    'Negociar prazo, bonificação e compras conjuntas pela Rede para reduzir o CMV.',
+    'Controlar quebras, avarias, sobras de corte e vencimentos com inventário rotativo semanal.'] },
+  sobra:    { nome:'Sobra (Margem Líquida estimada)', mede:'o que resta depois de pagar a mercadoria e o custo fixo estimado da faixa', f:'Lucro Bruto − Custo Fixo da faixa (F1 R$ 55 mil · F2 R$ 120 mil · F3 R$ 230 mil)', key:'ml', hb:true, t:'brl', d:[
+    'Plano duplo: recuperar margem (preço e compras) e cortar despesas não essenciais ao mesmo tempo.',
+    'Listar as despesas fixas e renegociar aluguel, energia, telefonia, sistemas e fretes.',
+    'Transformar o ponto de equilíbrio em meta diária de venda e acompanhar todos os dias.'] },
+  cobertura:{ nome:'Cobertura do Ponto de Equilíbrio', mede:'quanto o faturamento supera o mínimo necessário para pagar a estrutura', f:'Faturamento ÷ Ponto de Equilíbrio (PE = Custo Fixo ÷ % Lucratividade)', key:'cobertura', hb:true, t:'pct', d:[
+    'Meta de segurança: cobertura de 120% ou mais; abaixo de 100% a loja opera no prejuízo.',
+    'Cada ponto de lucratividade recuperado reduz o PE: priorize margem antes de volume.',
+    'Mostrar à equipe a meta diária (PE ÷ dias de venda) e o quanto falta no dia.'] },
+  cmv:      { nome:'Margem % CMV', mede:'o peso do custo da mercadoria sobre a venda (quanto menor, melhor)', f:'CMV ÷ Faturamento', key:'cmvPct', hb:false, t:'pct', d:[
+    'Comparar o custo de compra dos 50 itens da curva A com o praticado na Rede.',
+    'Concentrar volume em menos fornecedores para negociar preço e prazo.',
+    'Acompanhar o giro: estoque parado também encarece a operação.'] } };
+const REF_KEYS = ['ticket','fatVend','fatFunc','fatM2','vendasM2','lucr'];
+const dicasDe = (k,r,n) => (DICAS[k]?DICAS[k].d:[]).slice(0,n||4).map(x=>x.replace('{KIT}', KITS[(r&&r.c.tips[0])]||KITS['Mix Completo']));
+/* Indicador citado na pergunta (ordem importa: "vendas por m²" antes de "faturamento por m²", CMV antes de margem) */
+function indicadorDe(t){
+  if(/ticket/.test(t)) return 'ticket';
+  if(/(vendas|pedidos|fluxo)\s*(por|p\/|\/)?\s*(m2|m²|metro)|\bfluxo\b/.test(t)) return 'vendasM2';
+  if(/por vendedor|vendedor/.test(t)) return 'fatVend';
+  if(/funcionario|colaborador/.test(t)) return 'fatFunc';
+  if(/m2|m²|metro quadrado|metros quadrados|area de venda|por area/.test(t)) return 'fatM2';
+  if(/\bcmv\b|custo da mercadoria/.test(t)) return 'cmv';
+  if(/cobertura|equilibr|break|termometro|sobreviv/.test(t)) return 'cobertura';
+  if(/sobra|margem liquida|lucro liquido|prejuiz/.test(t)) return 'sobra';
+  if(/lucratividade|margem bruta|lucro bruto|\bmargem\b/.test(t)) return 'lucr';
+  return null; }
+/* Referência de uma loja (oficial F1/F2 ou média dos pares da faixa) e status por indicador */
+const refDe = (r,all) => getRef(r,all||rows());
+function abaixoRef(r,k,all){ const R=refDe(r,all); if(!R||!ok(R.vals[k])||!ok(r.c[k])) return null; const st=kpiStatus(k,r.c[k],R.vals[k]); return (st.cls==='warn'||st.cls==='bad')?{st,ref:R.vals[k]}:null; }
+const covClasse = v => !ok(v)?'sem dado': v>=120?'saudável (≥ 120%)': v>=100?'atenção (100–119%)': v>=85?'alerta (85–99%)':'crítico (< 85%)';
+/* Lojas citadas pelo ID ou código anônimo (até 2, para comparação) */
+function findStores(t){ const all=rows(), raw=String(t||'').toLowerCase(), out=[];
+  all.forEach(x=>{ if(out.length<2&&raw.includes(String(x.id).toLowerCase())&&!out.includes(x)) out.push(x); });
+  if(!out.length){ const r=findStore(t); if(r) out.push(r); } return out; }
+const lojaFoco = () => state.lastStore ? rows().find(x=>x.id===state.lastStore)||null : null;
+/* --- Respostas especializadas --- */
+function aniaStore(r, comDicas){
+  const all=rows(), d=buildReport(r.id), c=r.c, li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  const rk=[...all].sort((a,b)=>sortVal(b.c.lucr)-sortVal(a.c.lucr)).findIndex(x=>x.id===r.id)+1;
+  const ind=d.comps.map(x=>`${x.st.ic} ${esc(x.l)}: <b>${fmtBy(x.t,x.v)}</b>${ok(x.rv)?` (ref. ${fmtBy(x.t,x.rv)})`:''}`);
+  const foco = c.ml<0 ? 'sobra' : (d.lucrC&&ok(d.lucrC.st.d)&&d.lucrC.st.d<-1) ? 'lucr' : (d.worst?d.worst.k:'ticket');
+  const m=d.scen.main;
+  return `<b>${esc(displayName(r))}</b> (${esc(r.uf)} · ${c.faixaCode} · ${esc(tipShort(r))}) · <b>${rk}º de ${all.length}</b> em lucratividade`+li([
+      `Faturamento ${brl(+r.fat)} · lucro bruto ${brl(c.lb)} (<b>${pct(c.lucr)}</b>).`,
+      `Ponto de equilíbrio ${brl(c.pe)} · cobertura <b>${pct(c.cobertura)}</b> — ${covClasse(c.cobertura)} · sobra <span class="${c.ml<0?'neg':'pos'}">${brl(c.ml)}</span>.`,
+      d.inFaixa===false?`⚠️ Faturamento fora da faixa declarada (${c.faixaCode}): revisar o enquadramento.`:`Comparada com: ${esc(d.ref?d.ref.src:'sem referência')}.`])+
+    `<b>Indicadores × referência</b>`+li(ind)+
+    (d.worst?`<b>Ponto mais fraco:</b> ${esc(d.worst.l)} (${pctAbs(d.worst.st.d)} abaixo). `:'<b>Nenhum indicador de produtividade abaixo da referência.</b> ')+(d.best?`<b>Ponto forte:</b> ${esc(d.best.l)}.`:'')+
+    (m?`<br>💡 Equalizando o <b>${esc(m.label)}</b> com a referência, o faturamento iria a ${brl(m.newFat)} (+${brl(m.gain)}/mês; +${brl(m.gainLB)} de lucro bruto).`:'')+
+    `<br><b>Dicas de gestão · ${esc(DICAS[foco].nome)}</b>`+li(dicasDe(foco,r,comDicas?4:2).map(esc))+
+    `<button class="an-chip" onclick="openReport('${ja(r.id)}')">📄 Relatório ROC</button> <button class="an-chip" onclick="openDetail('${ja(r.id)}')">🔍 Raio-X</button> <button class="an-chip" onclick="aniaQuick('E se a loja ${ja(r.id)} aumentar o ticket em 10%?')">🧮 Simular ticket +10%</button>`; }
+function aniaCompare(a,b){
+  const L=[['lucr','% Lucratividade','pct',true],['ml','Sobra','brl',true],['cobertura','Cobertura do PE','pct',true],['ticket','Ticket médio','brl',true],['fatVend','Fat. por vendedor','brl',true],['fatFunc','Fat. por funcionário','brl',true],['fatM2','Fat. por m²','brl',true],['vendasM2','Vendas por m²','n2',true],['cmvPct','% CMV','pct',false]];
+  let pa=0, pb=0; const lin=L.map(([k,l,t,hb])=>{ const va=a.c[k], vb=b.c[k]; let w='=';
+    if(ok(va)&&ok(vb)&&Math.abs(va-vb)>1e-9){ const aw=hb?va>vb:va<vb; if(aw){ pa++; w='◀'; } else { pb++; w='▶'; } }
+    return `${esc(l)}: <b>${fmtBy(t,va)}</b> ${w} <b>${fmtBy(t,vb)}</b>`; });
+  const lider = pa===pb ? 'empate técnico' : (pa>pb?esc(displayName(a)):esc(displayName(b)));
+  return `<b>Comparação</b> · ${esc(displayName(a))} (${a.c.faixaCode}) ◀ × ▶ ${esc(displayName(b))} (${b.c.faixaCode})<ul>${lin.map(x=>`<li>${x}</li>`).join('')}</ul>`+
+    `Vence em mais indicadores: <b>${lider}</b> (${pa} × ${pb}).${a.c.faixaCode!==b.c.faixaCode?' <span class="mut">Faixas diferentes: compare preferencialmente os indicadores relativos (%, por m², por vendedor).</span>':''}`; }
+function aniaExplain(k){ const D=DICAS[k], data=filtered(); if(!D) return null;
+  const refs=REF_KEYS.includes(k)?['F1','F2'].map(f=>REFERENCIA[f]&&ok(REFERENCIA[f][k])?`${f}: ${fmtBy(D.t,REFERENCIA[f][k])}`:null).filter(Boolean):[];
+  const med=mean(data,D.key);
+  return `<b>${esc(D.nome)}</b> — mede ${esc(D.mede)}.<ul><li><b>Fórmula:</b> ${esc(D.f)}</li>${refs.length?`<li><b>Referência ROC (${esc(SETTINGS.refMes)}):</b> ${refs.join(' · ')} · F3 usa a média dos pares</li>`:''}${ok(med)?`<li><b>Média da seleção:</b> ${fmtBy(D.t,med)}</li>`:''}${k==='cobertura'?'<li><b>Leitura:</b> &lt; 85% crítico · 85–99% alerta · 100–119% atenção · ≥ 120% saudável</li>':''}${k==='lucr'?'<li><b>Selo:</b> verde ≥ 32% · âmbar 28–32% · vermelho &lt; 28%</li>':''}</ul><b>Como melhorar</b><ul>${dicasDe(k,null,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`; }
+/* Simulação "e se…": mantém as demais variáveis e recalcula sobra, PE e cobertura */
+function aniaSimula(q,t,r0){
+  const m=String(q).match(/(-?\d+(?:[.,]\d+)?)\s*(%|por cento|p\.?\s?p\.?|pontos?)/i); let x=m?parseFloat(m[1].replace(',','.')):10;
+  const menos=/\b(reduz|reduzir|baix|cair|caia|diminu|cort|perder|perca)/.test(t); if(menos&&x>0) x=-x;
+  const alvo = /custo fixo|despesa|aluguel|folha/.test(t)?'cf' : /\bcmv\b|custo da mercadoria/.test(t)?'cmv' : /lucratividade|margem|preco|markup/.test(t)?'lucr' : 'fat';
+  const lojas = r0 ? [r0] : filtered();
+  const sim = r => { const fat=+r.fat, c=r.c; let nf=fat, nl=c.lucr, ncf=c.cf;
+    if(alvo==='fat') nf=fat*(1+x/100);
+    else if(alvo==='lucr') nl=c.lucr+x; else if(alvo==='cmv') nl=c.lucr-x;
+    else if(alvo==='cf') ncf=c.cf*(1+x/100);
+    const lb=nf*nl/100, pe=nl>0?ncf/(nl/100):NaN; return { fat:nf, lb, ml:lb-ncf, pe, cob:div(nf,pe)*100 }; };
+  const desc = alvo==='fat'?`faturamento ${x>=0?'+':''}${n2(x)}% (ex.: ticket, fluxo ou produtividade; mesma lucratividade)` : alvo==='lucr'?`lucratividade bruta ${x>=0?'+':''}${n2(x)} p.p.` : alvo==='cmv'?`CMV ${x>=0?'+':''}${n2(x)} p.p. do faturamento` : `custo fixo ${x>=0?'+':''}${n2(x)}%`;
+  if(lojas.length===1){ const r=lojas[0], c=r.c, s=sim(r);
+    return `<b>Simulação · ${esc(displayName(r))}</b> — ${esc(desc)}<ul><li>Faturamento: ${brl(+r.fat)} → <b>${brl(s.fat)}</b></li><li>Lucro bruto: ${brl(c.lb)} → <b>${brl(s.lb)}</b></li><li>Sobra: <span class="${c.ml<0?'neg':'pos'}">${brl(c.ml)}</span> → <b class="${s.ml<0?'neg':'pos'}">${brl(s.ml)}</b> (${s.ml-c.ml>=0?'+':''}${brl(s.ml-c.ml)}/mês)</li><li>Ponto de equilíbrio: ${brl(c.pe)} → <b>${brl(s.pe)}</b></li><li>Cobertura: ${pct(c.cobertura)} → <b>${pct(s.cob)}</b> (${covClasse(s.cob)})</li></ul><span class="mut">Estimativa do motor ROC: as demais variáveis ficam iguais. Exemplos: “e se reduzir o custo fixo em 10%?”, “e se a margem subir 2 p.p.?”.</span>`; }
+  const S=lojas.map(r=>({r,s:sim(r)})), ml0=sum(lojas,'ml'), ml1=S.reduce((a,o)=>a+(ok(o.s.ml)?o.s.ml:0),0), p0=lojas.filter(r=>r.c.ml<0).length, p1=S.filter(o=>o.s.ml<0).length;
+  return `<b>Simulação na seleção</b> (${lojas.length} loja(s)) — ${esc(desc)}<ul><li>Sobra total: ${brlK(ml0)} → <b>${brlK(ml1)}</b> (${ml1-ml0>=0?'+':''}${brlK(ml1-ml0)}/mês)</li><li>Lojas no prejuízo: ${p0} → <b>${p1}</b></li></ul>${p0&&p1<p0?'Saem do prejuízo: '+S.filter(o=>o.r.c.ml<0&&o.s.ml>=0).map(o=>esc(displayName(o.r))).join(', ')+'.':''}<br><span class="mut">Para uma loja específica, cite o ID: “e se a loja ${esc(lojas[0].id)} aumentar o ticket em 10%?”.</span>`; }
+/* Metas: quanto faturar para empatar e para a cobertura de segurança (120%) */
+function aniaMeta(r){ const DIAS=26;
+  const linha = x => { const c=x.c, need=div(c.cf,+x.fat)*100; return `${esc(displayName(x))}: PE <b>${brl(c.pe)}</b> (${brl(div(c.pe,DIAS))}/dia) · meta 120% ${brl(c.pe*1.2)} · ${c.gap>=0?`folga ${brl(c.gap)}`:`<span class="neg">faltam ${brl(Math.abs(c.gap))}</span>`} · lucratividade mínima p/ empatar com o faturamento atual: ${pct(need)}`; };
+  if(r) return `<b>Metas de ${esc(displayName(r))}</b><ul><li>${linha(r)}</li></ul><span class="mut">Considera ${DIAS} dias de venda no mês e o custo fixo estimado da faixa (${brl(r.c.cf)}).</span>`;
+  const L=[...filtered()].sort((a,b)=>sortVal(a.c.cobertura)-sortVal(b.c.cobertura)).slice(0,6);
+  return `<b>Metas de faturamento</b> (6 lojas com menor cobertura)<ul>${L.map(x=>`<li>${linha(x)}</li>`).join('')}</ul><span class="mut">PE = custo fixo da faixa ÷ % lucratividade · ${DIAS} dias de venda no mês · meta de segurança = 120% do PE.</span>`; }
+/* Prioridades de gestão da seleção: indicadores com mais lojas abaixo da referência */
+function prioridades(data){ const all=rows(), cont={};
+  REF_KEYS.forEach(k=>{ cont[k]=data.filter(r=>abaixoRef(r,k,all)).length; });
+  const L=Object.entries(cont).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]); const prej=data.filter(r=>r.c.ml<0).length;
+  if(prej) L.unshift(['sobra',prej]); return L; }
+
 function aniaLocal(q){
   const t=normTxt(q), data=filtered(), all=rows(), G=SETTINGS.profile!=='LOJISTA'; if(!data.length) return 'Não há lojas na seleção atual. Limpe os filtros ou cadastre uma loja.';
   const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`, nm=r=>`<a href="#" onclick="openDetail('${ja(r.id)}');return false">${esc(displayName(r))}</a>`;
-  const r=findStore(q);
-  if(r){ const c=r.c, R=REFERENCIA[c.faixaCode];
-    return `<b>${esc(displayName(r))}</b> (${esc(r.uf)} · ${c.faixaCode} · ${esc(tipShort(r))})`+li([
-      `Faturamento ${brl(+r.fat)} · Lucro bruto ${brl(c.lb)} (${pct(c.lucr)}${R?`; ref. ${pct(R.lucr)}`:''}).`,
-      `Ponto de equilíbrio ${brl(c.pe)} · cobertura ${pct(c.cobertura)} · sobra <span class="${c.ml<0?'neg':'pos'}">${brl(c.ml)}</span>.`,
-      `Ticket ${brl(c.ticket)}${R?` (ref. ${brl(R.ticket)})`:''} · Fat./vendedor ${brl(c.fatVend)} · Fat./m² ${brl(c.fatM2)}.`])+
-      `<button class="an-chip" onclick="openReport('${ja(r.id)}')">📄 Gerar Relatório ROC</button> <button class="an-chip" onclick="openDetail('${ja(r.id)}')">🔍 Raio-X</button>`; }
-  if(/prejuiz|negativ|deficit|vermelho|quebrad/.test(t)){ const p=data.filter(x=>x.c.ml<0).sort((a,b)=>a.c.ml-b.c.ml);
-    return p.length?`<b>${p.length} loja(s) com sobra negativa</b> (lucro bruto não cobre o custo fixo da faixa):`+li(p.map(x=>`${nm(x)} · ${esc(x.uf)} · sobra <span class="neg">${brl(x.c.ml)}</span> · gap ${brl(x.c.gap)}`))+'Ação: plano duplo — revisar preços (margem) e despesas (custo fixo).':'Nenhuma loja da seleção está no prejuízo operacional. 👏'; }
-  if(/ticket/.test(t)){ const L=data.map(x=>({x,R:REFERENCIA[x.c.faixaCode]})).filter(o=>o.R&&ok(o.x.c.ticket)&&o.x.c.ticket<o.R.ticket).map(o=>({...o,gain:(+o.x.qtd)*o.R.ticket-(+o.x.fat)})).sort((a,b)=>b.gain-a.gain);
-    return L.length?`<b>${L.length} loja(s) com ticket abaixo da referência</b> — potencial ao equalizar o ticket mantendo os pedidos:`+li(L.slice(0,6).map(o=>`${nm(o.x)}: ${brl(o.x.c.ticket)} → ${brl(o.R.ticket)} · +${brl(o.gain)}/mês`))+`Total potencial: <b>${brl(L.reduce((s,o)=>s+o.gain,0))}/mês</b>.`:'Todas as lojas com referência estão com ticket igual ou acima da referência da faixa.'; }
-  if(/equilibr|break|termometro|cobertura|sobreviven/.test(t)){ const fat=sum(data,x=>+x.fat), pe=sum(data,'pe'), b=data.filter(x=>x.c.gap<0);
-    return `Cobertura da seleção: <b>${pct(div(fat,pe)*100)}</b> (faturamento ${brlK(fat)} × break-even ${brlK(pe)}).`+(b.length?li(b.map(x=>`${nm(x)} abaixo do PE em ${brl(Math.abs(x.c.gap))}`)):' Todas as lojas estão acima do ponto de equilíbrio.'); }
+  const chip=(txt,p)=>`<button class="an-chip" onclick="aniaQuick('${ja(p)}')">${txt}</button>`;
+  const ind=indicadorDe(t), lojas=findStores(q), querDicas=/\b(dica|dicas|plano|melhor(ar|ia)|acao|acoes|sugest|o que fazer|como (posso|devo|fazer|aumentar|reduzir|melhorar)|recomend|prioridad|estrategi)/.test(t);
+  // 1) Comparar duas lojas
+  if(lojas.length>=2) return aniaCompare(lojas[0],lojas[1]);
+  // 2) Glossário: o que é / como calcula
+  if(/o que (e|eh|significa|quer dizer)|explic|como (e|eh)? ?calculad|como se calcula|formula|conceito|defini/.test(t)){
+    if(ind) return aniaExplain(ind);
+    return 'Fórmulas do ROC:'+li(['Lucro Bruto = Faturamento − CMV','% Lucratividade Bruta = Lucro Bruto ÷ Faturamento','Ponto de Equilíbrio = Custo Fixo da faixa ÷ % Lucratividade','Gap de Lucro = Faturamento − Ponto de Equilíbrio','Sobra = Lucro Bruto − Custo Fixo (F1 R$ 55 mil · F2 R$ 120 mil · F3 R$ 230 mil)','Cobertura = Faturamento ÷ Ponto de Equilíbrio','Ticket Médio = Faturamento ÷ Nº de pedidos'])+chip('O que é cobertura?','O que é cobertura do ponto de equilíbrio?')+' '+chip('O que é ticket médio?','O que é ticket médio?'); }
+  // 3) Simulação
+  if(/\b(simul|e se|caso (a loja|eu)|se (eu|a loja|ela|elas|as lojas) (aument|reduz|sub|baix|cort|melhor|diminu))/.test(t)) return aniaSimula(q,t,lojas[0]||null);
+  // 4) Metas e quanto faturar
+  if(/quanto .{0,30}(precis|tem que|tenho que|deve|devo).{0,12}(faturar|vender)|meta (de|do) (faturamento|venda|equilibrio)|faturamento minimo|\bmetas?\b/.test(t)) return aniaMeta(lojas[0]||(/\b(desta|dessa|esta|essa) loja\b/.test(t)?lojaFoco():null));
+  // 5) Loja específica (com dicas quando pedido)
+  const r=lojas[0] || (/\b(desta|dessa|esta|essa|minha|nossa) loja\b/.test(t)?lojaFoco():null);
+  if(r) return aniaStore(r,querDicas);
+  // 6) Fora da faixa declarada
+  if(/fora da faixa|faixa errada|enquadra|faixa declarada/.test(t)){ const L=data.map(x=>({x,b:FAIXA_BOUNDS[x.c.faixaCode]})).filter(o=>o.b&&(+o.x.fat<o.b[0]||+o.x.fat>o.b[1]));
+    const sug=f=>{ const v=+f; const k=Object.keys(FAIXA_BOUNDS).find(c=>v>=FAIXA_BOUNDS[c][0]&&v<=FAIXA_BOUNDS[c][1]); return k||(v>999999.99?'acima de F3 (F4)':'abaixo de F1'); };
+    return L.length?`<b>${L.length} loja(s) com faturamento fora da faixa declarada:</b>`+li(L.map(o=>`${nm(o.x)}: declarou ${o.x.c.faixaCode}, faturou ${brl(+o.x.fat)} → faixa sugerida <b>${sug(o.x.fat)}</b>`))+'O enquadramento define o custo fixo estimado e a referência; revise com o lojista antes de comparar.':'Todas as lojas da seleção faturam dentro da faixa declarada. ✅'; }
+  // 7) Comparação entre UFs
+  if(/(ranking|rk|compar|melhor|pior|media).{0,25}(uf|ufs|estado|estados)|por (uf|estado)|entre (os )?estados/.test(t)){
+    const g={}; data.forEach(x=>{ (g[x.uf||'—']=g[x.uf||'—']||[]).push(x); });
+    const L=Object.entries(g).map(([u,a])=>({u,a,l:mean(a,'lucr')})).sort((a,b)=>sortVal(b.l)-sortVal(a.l));
+    return `<b>Ranking por UF</b> (média de % lucratividade · rede ${pct(mean(data,'lucr'))}):`+li(L.map((o,i)=>`${i+1}º <b>${esc(o.u)}</b> · ${pct(o.l)} · ${o.a.length} loja(s) · ${brlK(sum(o.a,x=>+x.fat))} · sobra <span class="${sum(o.a,'ml')<0?'neg':'pos'}">${brlK(sum(o.a,'ml'))}</span>${o.a.filter(x=>x.c.ml<0).length?` · ${o.a.filter(x=>x.c.ml<0).length} no prejuízo`:''}`))+(L[0]?chip('Raio-X de '+L[0].u,'abrir o raio-x do estado '+L[0].u):''); }
+  // 8) Comparação por faixa
+  if(/por faixa|entre (as )?faixas|compar.{0,15}faixa|\bf1\b.*\bf2\b|cada faixa/.test(t)){
+    const L=['F1','F2','F3'].map(f=>({f,a:data.filter(x=>x.c.faixaCode===f)})).filter(o=>o.a.length);
+    return '<b>Resultados por faixa</b>'+li(L.map(o=>{ const R=REFERENCIA[o.f]; return `<b>${o.f}</b> · ${o.a.length} loja(s) · lucratividade ${pct(mean(o.a,'lucr'))}${R?` (ref. ${pct(R.lucr)})`:''} · ticket ${brl(mean(o.a,'ticket'))}${R?` (ref. ${brl(R.ticket)})`:''} · cobertura média ${pct(mean(o.a,'cobertura'))} · ${o.a.filter(x=>x.c.ml<0).length} no prejuízo`; }))+'<span class="mut">F3 não tem referência oficial: o ROC usa a média dos pares da faixa (mínimo de 2).</span>'; }
+  // 9) Comparação por tipologia
+  if(/tipologia|por tipo|segmento|perfil de loja/.test(t)&&!findTip(q)){
+    const L=TIPOLOGIAS.map(tp=>({tp,a:data.filter(x=>x.c.tips.includes(tp.key))})).filter(o=>o.a.length).sort((a,b)=>sortVal(mean(b.a,'lucr'))-sortVal(mean(a.a,'lucr')));
+    return '<b>Resultados por tipologia</b> (lojas mistas contam em cada tipologia marcada)'+li(L.map(o=>`<b>${esc(o.tp.key)}</b> · ${o.a.length} loja(s) · lucratividade ${pct(mean(o.a,'lucr'))} · ticket ${brl(mean(o.a,'ticket'))} · fat./m² ${brl(mean(o.a,'fatM2'))}`)); }
+  // 10) Prejuízo
+  if(/prejuiz|negativ|deficit|vermelho|quebrad/.test(t)&&!querDicas){ const p=data.filter(x=>x.c.ml<0).sort((a,b)=>a.c.ml-b.c.ml);
+    return p.length?`<b>${p.length} loja(s) com sobra negativa</b> (lucro bruto não cobre o custo fixo da faixa):`+li(p.map(x=>`${nm(x)} · ${esc(x.uf)} · sobra <span class="neg">${brl(x.c.ml)}</span> · faltam ${brl(Math.abs(x.c.gap))} para o PE · lucratividade ${pct(x.c.lucr)}`))+'<b>Dicas de gestão</b>'+li(dicasDe('sobra',null,3).map(esc))+chip('🧮 E se reduzir o custo fixo em 10%?','E se reduzir o custo fixo em 10%?'):'Nenhuma loja da seleção está no prejuízo operacional. 👏'; }
+  // 11) Destaques (acima da referência)
+  if(/destaque|estrela|exemplo|benchmark|referencia (da|para) rede|acima da referencia|melhores praticas/.test(t)){
+    const L=data.map(x=>({x,d:buildReport(x.id)})).filter(o=>o.d.ref&&!o.d.below.length&&o.x.c.ml>0).sort((a,b)=>sortVal(b.x.c.lucr)-sortVal(a.x.c.lucr));
+    return L.length?`<b>${L.length} loja(s) sem nenhum indicador abaixo da referência</b> e com sobra positiva:`+li(L.slice(0,6).map(o=>`${nm(o.x)} · ${pct(o.x.c.lucr)} · cobertura ${pct(o.x.c.cobertura)}${o.d.best?` · destaque: ${esc(o.d.best.l)}`:''}`))+'Use essas lojas como referência prática da Rede (visitas, troca de experiências e padrões de exposição).':'Nenhuma loja está com todos os indicadores na referência. Peça “prioridades de gestão” para ver onde focar.'; }
+  // 12) Ticket abaixo da referência (inclui F3 pela média dos pares)
+  if(ind==='ticket'&&!/melhor|maior|pior|menor|ranking|top/.test(t)){ const L=data.map(x=>({x,R:refDe(x,all)})).filter(o=>o.R&&ok(o.R.vals.ticket)&&ok(o.x.c.ticket)&&o.x.c.ticket<o.R.vals.ticket).map(o=>({...o,gain:(+o.x.qtd)*o.R.vals.ticket-(+o.x.fat)})).sort((a,b)=>b.gain-a.gain);
+    return (L.length?`<b>${L.length} loja(s) com ticket abaixo da referência</b> — potencial mantendo os pedidos:`+li(L.slice(0,6).map(o=>`${nm(o.x)}: ${brl(o.x.c.ticket)} → ${brl(o.R.vals.ticket)} (${esc(o.R.short)}) · +${brl(o.gain)}/mês`))+`Total potencial: <b>${brl(L.reduce((s,o)=>s+o.gain,0))}/mês</b>.`:'Todas as lojas com referência estão com ticket igual ou acima da referência.')+'<br><b>Dicas para elevar o ticket</b>'+li(dicasDe('ticket',L[0]?L[0].x:null,3).map(esc)); }
+  // 13) Dicas / prioridades de gestão
+  if(querDicas){
+    if(ind){ const D=DICAS[ind], abaixo=REF_KEYS.includes(ind)?data.filter(x=>abaixoRef(x,ind,all)):(ind==='sobra'?data.filter(x=>x.c.ml<0):ind==='cobertura'?data.filter(x=>x.c.cobertura<100):[]);
+      return `<b>Dicas de gestão · ${esc(D.nome)}</b>`+li(dicasDe(ind,abaixo[0]||null,4).map(esc))+(abaixo.length?`<b>Lojas para priorizar (${abaixo.length}):</b> ${abaixo.slice(0,6).map(nm).join(', ')}.`:'Nenhuma loja da seleção está abaixo da referência neste indicador.'); }
+    const P=prioridades(data).slice(0,3);
+    if(!P.length) return '<b>A seleção está na referência em todos os indicadores.</b> Foco em consolidar: manter o envio mensal, proteger a margem e replicar as boas práticas.'+li(dicasDe('lucr',null,2).map(esc));
+    return `<b>Prioridades de gestão da seleção</b> (${data.length} loja(s))`+P.map(([k,n],i)=>`<p class="mt-1"><b>${i+1}. ${esc(DICAS[k].nome)}</b> — ${n} loja(s) ${k==='sobra'?'no prejuízo':'abaixo da referência'}</p>`+li(dicasDe(k,null,2).map(esc))).join('')+chip('Lojas fora da faixa','Quais lojas estão fora da faixa?')+' '+chip('Destaques da rede','Quais lojas são destaque?'); }
+  // 14) Cobertura / termômetro
+  if(ind==='cobertura'&&!/melhor|maior|pior|menor|ranking|top/.test(t)){ const fat=sum(data,x=>+x.fat), pe=sum(data,'pe'), cl={}; data.forEach(x=>{ const k=covClasse(x.c.cobertura); cl[k]=(cl[k]||0)+1; }); const b=data.filter(x=>x.c.gap<0);
+    return `Cobertura da seleção: <b>${pct(div(fat,pe)*100)}</b> (faturamento ${brlK(fat)} × break-even ${brlK(pe)}).`+li(Object.entries(cl).map(([k,n])=>`${esc(k)}: ${n} loja(s)`))+(b.length?'<b>Abaixo do ponto de equilíbrio:</b>'+li(b.map(x=>`${nm(x)} · faltam ${brl(Math.abs(x.c.gap))} (${pct(x.c.cobertura)})`)):'Todas as lojas estão acima do ponto de equilíbrio.')+chip('Metas de faturamento','Quanto cada loja precisa faturar?'); }
+  // 15) Ranking por indicador específico
+  if(ind&&ind!=='lucr'&&/melhor|maior|pior|menor|ranking|top|lider|ordem/.test(t)){ const D=DICAS[ind], k=D.key, s=[...data].filter(x=>ok(x.c[k])).sort((a,b)=>D.hb?b.c[k]-a.c[k]:a.c[k]-b.c[k]);
+    return `<b>${esc(D.nome)}</b> · média ${fmtBy(D.t,mean(data,k))}`+'<br><b>Melhores:</b>'+li(s.slice(0,3).map((x,i)=>`${i+1}º ${nm(x)} · ${fmtBy(D.t,x.c[k])}`))+'<b>Precisam de atenção:</b>'+li(s.slice(-3).reverse().map(x=>`${nm(x)} · ${fmtBy(D.t,x.c[k])}`))+chip('💡 Dicas de '+D.nome,'Dicas para melhorar '+D.nome); }
+  // 16) UF específica
   const u=findUF(q);
-  if(u&&/\b(uf|estado|em|de|no|na)\b/.test(t)){ const g=all.filter(x=>x.uf===u); if(!g.length) return `Não há lojas cadastradas em ${u}.`;
-    return `<b>${u}</b>: ${g.length} loja(s) · ${brlK(sum(g,x=>+x.fat))} · lucratividade média ${pct(mean(g,'lucr'))} (rede ${pct(mean(all,'lucr'))}) · sobra ${brlK(sum(g,'ml'))}.`+li([...g].sort((a,b)=>sortVal(b.c.lucr)-sortVal(a.c.lucr)).slice(0,5).map(x=>`${nm(x)} · ${pct(x.c.lucr)}`))+`<button class="an-chip" onclick="openUFDetail('${u}')">Raio-X de ${u}</button>`; }
-  if(/ranking|melhor|maior|pior|menor|lider|top|lucratividade/.test(t)){ const s=[...data].sort((a,b)=>sortVal(b.c.lucr)-sortVal(a.c.lucr));
-    return '<b>Maiores % de lucratividade bruta:</b>'+li(s.slice(0,3).map((x,i)=>`${i+1}º ${nm(x)} · ${pct(x.c.lucr)}`))+'<b>Menores:</b>'+li(s.slice(-3).reverse().map(x=>`${nm(x)} · ${pct(x.c.lucr)}`)); }
-  if(/\bcmv\b|margem|preco|precific|custo/.test(t)) return `CMV médio da seleção: <b>${pct(mean(data,'cmvPct'))}</b> do faturamento · lucratividade média ${pct(mean(data,'lucr'))}.`+li([...data].sort((a,b)=>sortVal(b.c.cmvPct)-sortVal(a.c.cmvPct)).slice(0,4).map(x=>`${nm(x)} · CMV ${pct(x.c.cmvPct)}`))+'Lojas com CMV alto devem revisar markup por categoria e negociação de compras pela Rede.';
-  if(/vendedor|funcionario|equipe|produtiv|m2|metro/.test(t)) return '<b>Produtividade (média da seleção):</b>'+li([`Fat. por vendedor ${brl(mean(data,'fatVend'))}`,`Fat. por funcionário ${brl(mean(data,'fatFunc'))}`,`Fat. por m² ${brl(mean(data,'fatM2'))}`,`Vendas por m² ${n2(mean(data,'vendasM2'))}`])+`Melhor fat./vendedor: ${nm([...data].sort((a,b)=>sortVal(b.c.fatVend)-sortVal(a.c.fatVend))[0])}.`;
-  if(/formula|como (e|eh) calculad|o que (e|significa)/.test(t)) return 'Fórmulas do ROC:'+li(['Lucro Bruto = Faturamento − CMV','% Lucratividade Bruta = Lucro Bruto ÷ Faturamento','Ponto de Equilíbrio = Custo Fixo da faixa ÷ % Lucratividade','Gap de Lucro = Faturamento − Ponto de Equilíbrio','Sobra = Lucro Bruto − Custo Fixo (F1 R$ 55 mil · F2 R$ 120 mil · F3 R$ 230 mil)','Ticket Médio = Faturamento ÷ Nº de pedidos']);
-  // padrão: resumo da seleção + o que a AnIA sabe fazer
-  const fat=sum(data,x=>+x.fat), ml=sum(data,'ml'), p=data.filter(x=>x.c.ml<0).length;
-  return `<b>Resumo da seleção</b> (${data.length} loja(s)):`+li([`Faturamento ${brlK(fat)} · lucro bruto ${brlK(sum(data,'lb'))} (${pct(div(sum(data,'lb'),fat)*100)})`,`Sobra total <span class="${ml<0?'neg':'pos'}">${brlK(ml)}</span> · ${p} loja(s) no prejuízo`,G?`Lucratividade média ${pct(mean(data,'lucr'))}`:'Peça o relatório da sua loja para ver o plano de ação completo.'])+
-    '<span class="mut">Você pode pedir, por exemplo: “quem está no prejuízo?”, “ticket abaixo da referência”, “como está AL?”, “ranking”, “filtrar F2”, “abrir termômetro” ou “gere o relatório da loja …”.</span>'; }
-/* Contexto enviado aos motores de IA (somente dados da tela, sem chaves) */
-function aniaContext(){ const data=filtered();
-  return { app:'ROC Base de Coleta', telaAtual:VIEWS.find(v=>v.id===state.view).title, perfilComunicacao:SETTINGS.profile, filtros:{uf:state.fUF||'todas', tipologia:state.fTip||'todas', faixa:state.fFaixa||'todas', busca:state.q||''},
-    lojaEmFoco:state.lastStore||null, referenciasROC:REFERENCIA, custoFixoPorFaixa:{F1:55000,F2:120000,F3:230000},
-    totaisSelecao:{lojas:data.length, faturamento:brl(sum(data,r=>+r.fat)), lucroBruto:brl(sum(data,'lb')), sobra:brl(sum(data,'ml')), lucratividadeMedia:pct(mean(data,'lucr')), lojasNoPrejuizo:data.filter(r=>r.c.ml<0).length},
-    lojas:data.slice(0,80).map(r=>({id:r.id, nome:displayName(r), uf:r.uf, faixa:r.c.faixaCode, tipologia:r.c.tips.join(' + '), mes:r.mes, faturamento:+(+r.fat).toFixed(2), cmv:+(+r.cmv||0).toFixed(2),
-      lucratividadePct:+(r.c.lucr||0).toFixed(2), ticket:+(r.c.ticket||0).toFixed(2), pontoEquilibrio:+(r.c.pe||0).toFixed(2), gap:+(r.c.gap||0).toFixed(2), sobra:+(r.c.ml||0).toFixed(2), fatVendedor:+(r.c.fatVend||0).toFixed(2), fatM2:+(r.c.fatM2||0).toFixed(2), vendasM2:+(r.c.vendasM2||0).toFixed(2)})) }; }
+  if(u&&(/\b(uf|estado|em|de|no|na|do|da|como|situacao|resultado|desempenho)\b/.test(t)||t.split(' ').length<=4)){ const g=all.filter(x=>x.uf===u);   // V3.3: "como está AL?" também funciona if(!g.length) return `Não há lojas cadastradas em ${u}.`;
+    return `<b>${u}</b>: ${g.length} loja(s) · ${brlK(sum(g,x=>+x.fat))} · lucratividade média ${pct(mean(g,'lucr'))} (rede ${pct(mean(all,'lucr'))}) · sobra ${brlK(sum(g,'ml'))} · ${g.filter(x=>x.c.ml<0).length} no prejuízo.`+li([...g].sort((a,b)=>sortVal(b.c.lucr)-sortVal(a.c.lucr)).slice(0,5).map(x=>`${nm(x)} · ${pct(x.c.lucr)} · cobertura ${pct(x.c.cobertura)}`))+`<button class="an-chip" onclick="openUFDetail('${u}')">Raio-X de ${u}</button>`; }
+  // 17) Ranking de lucratividade
+  if(/ranking|melhor|maior|pior|menor|lider|top/.test(t)||ind==='lucr'){ const s=[...data].sort((a,b)=>sortVal(b.c.lucr)-sortVal(a.c.lucr));
+    return `<b>% Lucratividade bruta</b> · média ${pct(mean(data,'lucr'))}<br><b>Maiores:</b>`+li(s.slice(0,3).map((x,i)=>`${i+1}º ${nm(x)} · ${pct(x.c.lucr)}`))+'<b>Menores:</b>'+li(s.slice(-3).reverse().map(x=>`${nm(x)} · ${pct(x.c.lucr)}`))+chip('💡 Dicas de margem','Dicas para melhorar a lucratividade'); }
+  // 18) CMV / preço
+  if(ind==='cmv'||/preco|precific|markup/.test(t)) return `CMV médio da seleção: <b>${pct(mean(data,'cmvPct'))}</b> do faturamento · lucratividade média ${pct(mean(data,'lucr'))}.`+li([...data].sort((a,b)=>sortVal(b.c.cmvPct)-sortVal(a.c.cmvPct)).slice(0,4).map(x=>`${nm(x)} · CMV ${pct(x.c.cmvPct)}`))+'<b>Dicas</b>'+li(dicasDe('cmv',null,3).map(esc));
+  // 19) Produtividade
+  if(ind||/equipe|produtiv/.test(t)){ const k=['fatVend','fatFunc','fatM2','vendasM2'];
+    return '<b>Produtividade (média da seleção)</b>'+li(k.map(x=>{ const n=data.filter(r=>abaixoRef(r,x,all)).length; return `${esc(DICAS[x].nome)}: ${fmtBy(DICAS[x].t,mean(data,x))}${n?` · <span class="neg">${n} abaixo da ref.</span>`:''}`; }))+`Melhor fat./vendedor: ${nm([...data].sort((a,b)=>sortVal(b.c.fatVend)-sortVal(a.c.fatVend))[0])}.`+chip('💡 Dicas de produtividade','Dicas para melhorar o faturamento por vendedor'); }
+  // Padrão: resumo + alertas + prioridades
+  const fat=sum(data,x=>+x.fat), ml=sum(data,'ml'), p=data.filter(x=>x.c.ml<0).length, fora=data.filter(x=>{ const b=FAIXA_BOUNDS[x.c.faixaCode]; return b&&(+x.fat<b[0]||+x.fat>b[1]); }).length, P=prioridades(data).filter(([k])=>k!=='sobra').slice(0,2);
+  return `<b>Resumo da seleção</b> (${data.length} loja(s)):`+li([`Faturamento ${brlK(fat)} · lucro bruto ${brlK(sum(data,'lb'))} (${pct(div(sum(data,'lb'),fat)*100)})`,`Sobra total <span class="${ml<0?'neg':'pos'}">${brlK(ml)}</span> · ${p} loja(s) no prejuízo · cobertura ${pct(div(fat,sum(data,'pe'))*100)}`,G?`Lucratividade média ${pct(mean(data,'lucr'))}${fora?` · ${fora} loja(s) fora da faixa declarada`:''}`:'Peça o relatório da sua loja para ver o plano de ação completo.'])+
+    (P.length?`<b>Onde focar:</b> ${P.map(([k,n])=>`${esc(DICAS[k].nome)} (${n} abaixo da ref.)`).join(' · ')}.<br>`:'')+
+    `<div class="mt-1">${chip('💡 Prioridades de gestão','Quais as prioridades e dicas de gestão?')} ${chip('🧮 Simular','E se o faturamento aumentar 10%?')} ${chip('Metas','Quanto cada loja precisa faturar?')} ${chip('Por faixa','Resultados por faixa')} ${chip('O que é cobertura?','O que é cobertura do ponto de equilíbrio?')}</div>`+
+    '<span class="mut">Também entendo: “compare a loja X com a Y”, “lojas fora da faixa”, “ranking por UF”, “melhor ticket”, “por tipologia”, “como está AL?” e “gere o relatório da loja …”.</span>'; }
+/* Contexto enviado aos motores de IA (somente dados da tela, sem chaves)
+   V3.3: inclui referência e status de cada indicador por loja, cenário ideal, posição no ranking,
+   agregados por UF, faixa e tipologia, classes de cobertura e a biblioteca de dicas de gestão. */
+function aniaContext(){ const data=filtered(), all=rows(), r2=v=>ok(v)?+v.toFixed(2):null;
+  const rk=[...data].sort((a,b)=>sortVal(b.c.lucr)-sortVal(a.c.lucr)).map(x=>x.id);
+  const grp=(keyFn)=>{ const g={}; data.forEach(x=>[].concat(keyFn(x)).forEach(k=>{ (g[k]=g[k]||[]).push(x); }));
+    return Object.entries(g).map(([k,a])=>({grupo:k, lojas:a.length, faturamento:brl(sum(a,x=>+x.fat)), lucratividadeMedia:pct(mean(a,'lucr')), ticketMedio:brl(mean(a,'ticket')), coberturaMedia:pct(mean(a,'cobertura')), sobra:brl(sum(a,'ml')), noPrejuizo:a.filter(x=>x.c.ml<0).length})); };
+  const cobCl={}; data.forEach(x=>{ const k=covClasse(x.c.cobertura); cobCl[k]=(cobCl[k]||0)+1; });
+  return { app:'ROC Base de Coleta', telaAtual:VIEWS.find(v=>v.id===state.view).title, perfilComunicacao:SETTINGS.profile, modoAnonimo:anonOn(), filtros:{uf:state.fUF||'todas', tipologia:state.fTip||'todas', faixa:state.fFaixa||'todas', busca:state.q||''},
+    lojaEmFoco:state.lastStore||null, referenciasROC:REFERENCIA, mesReferencias:SETTINGS.refMes, custoFixoPorFaixa:{F1:55000,F2:120000,F3:230000},
+    totaisSelecao:{lojas:data.length, faturamento:brl(sum(data,r=>+r.fat)), lucroBruto:brl(sum(data,'lb')), sobra:brl(sum(data,'ml')), lucratividadeMedia:pct(mean(data,'lucr')), coberturaDaSelecao:pct(div(sum(data,r=>+r.fat),sum(data,'pe'))*100), lojasNoPrejuizo:data.filter(r=>r.c.ml<0).length, classesDeCobertura:cobCl},
+    porUF:grp(x=>x.uf||'—'), porFaixa:grp(x=>x.c.faixaCode), porTipologia:grp(x=>x.c.tips.length?x.c.tips:['Sem tipologia']),
+    prioridadesDaSelecao:prioridades(data).map(([k,n])=>({indicador:DICAS[k].nome, lojas:n})),
+    dicasGestao:Object.fromEntries(Object.entries(DICAS).map(([k,D])=>[k,{indicador:D.nome, formula:D.f, dicas:D.d.slice(0,3).map(x=>x.replace('{KIT}','um kit da tipologia'))}])),
+    kitsPorTipologia:KITS,
+    lojas:data.slice(0,80).map(r=>{ const d=buildReport(r.id), m=d.scen.main;
+      return {id:r.id, nome:displayName(r), uf:r.uf, faixa:r.c.faixaCode, tipologia:r.c.tips.join(' + '), mes:r.mes, posicaoRankingLucratividade:rk.indexOf(r.id)+1,
+        faturamento:r2(+r.fat), cmv:r2(+r.cmv), pedidos:r2(+r.qtd), areaM2:r2(+r.area), funcionarios:r2(+r.func), vendedores:r2(+r.vend),
+        lucratividadePct:r2(r.c.lucr), cmvPct:r2(r.c.cmvPct), ticket:r2(r.c.ticket), pontoEquilibrio:r2(r.c.pe), gap:r2(r.c.gap), sobra:r2(r.c.ml), coberturaPct:r2(r.c.cobertura), classeCobertura:covClasse(r.c.cobertura),
+        fatVendedor:r2(r.c.fatVend), fatFuncionario:r2(r.c.fatFunc), fatM2:r2(r.c.fatM2), vendasM2:r2(r.c.vendasM2), dentroDaFaixa:d.inFaixa,
+        referencia:d.ref?d.ref.src:'sem referência', status:d.comps.map(x=>`${x.l}: ${x.st.txt}`), piorIndicador:d.worst?d.worst.l:null, melhorIndicador:d.best?d.best.l:null,
+        cenarioIdeal:m?{alavanca:m.label, novoFaturamento:brl(m.newFat), ganhoMensal:brl(m.gain), ganhoLucroBruto:brl(m.gainLB)}:null}; }) }; }
 /* Pipeline único: comando local → Claude → Gemini → motor local */
 async function aniaSubmit(q,viaVoice){
   q=String(q||'').trim(); if(!q||ANIA.busy) return; const inp=document.getElementById('aniaQ'); if(inp) inp.value='';
@@ -1728,8 +2017,8 @@ async function aniaSubmit(q,viaVoice){
     const msgs=aniaHistory(); if(msgs.length&&msgs[msgs.length-1].role==='user') msgs.pop(); msgs.push({role:'user',content:`PERGUNTA: ${q}\n\nAnIAContextJSON:\n${JSON.stringify(ctx)}`});
     const errs=[];
     for(const eng of chain){ try{ let text, acts=[];
-        if(eng==='claude'){ const r=await askClaude(sys,msgs,1100,[ANIA_TOOL]); text=r.text; acts=r.acts; }
-        else text=await askGemini(sys,msgs,1100);
+        if(eng==='claude'){ const r=await askClaude(sys,msgs,1500,[ANIA_TOOL]); text=r.text; acts=r.acts; }   // V3.3: respostas mais completas
+        else text=await askGemini(sys,msgs,1500);
         const ex=extractActions(text); text=ex.clean; acts=acts.concat(ex.acts);
         const done=acts.slice(0,3).map(a=>ANIA_ACTIONS.includes(a.action)?aniaExec(a):null).filter(Boolean);
         html=mdLite(text||'') + (done.length?`<div class="an-act">⚡ ${done.join(' ')}</div>`:''); if(html.trim()) break;
@@ -1794,13 +2083,14 @@ function openSettings(){
     <div class="card p-3" style="background:var(--card2)">
       <div class="font-semibold text-sm mb-1">🖼️ Identidade visual da Rede · logomarca</div>
       <div class="text-[11px] mut mb-2">Aparece na barra superior, no ícone da aba, no menu, no painel da AnIA e nos relatórios impressos ou em PDF. Fica salva neste navegador. Aceita PNG, JPG/JPEG/JFIF, GIF, WEBP, AVIF, BMP, ICO, SVG e APNG (TIFF/HEIC quando o navegador abre). A imagem é ajustada até 600 × 240 px e mantém o fundo transparente.</div>
-      <div id="lgPreview" role="button" tabindex="0" aria-label="Escolher logomarca" style="cursor:pointer;min-height:96px;border:2px dashed #3a414b;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:10px;background:repeating-conic-gradient(#2a2f36 0 25%,#23272e 0 50%) 50%/16px 16px"></div>
+      <div id="lgPreview" role="button" tabindex="0" aria-label="Escolher logomarca" style="cursor:pointer;min-height:96px;border:2px dashed #3a414b;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:10px;background:repeating-conic-gradient(var(--track) 0 25%,var(--card2) 0 50%) 50%/16px 16px"></div>
       <input type="file" id="lgFile" accept="image/*,.svg,.png,.jpg,.jpeg,.jfif,.pjpeg,.pjp,.gif,.webp,.avif,.bmp,.ico,.cur,.apng,.tif,.tiff,.heic,.heif" style="display:none" onchange="logoFromFile(this.files[0]);this.value=''">
       <div class="flex gap-2 mt-2 flex-wrap items-center"><button class="btn" onclick="document.getElementById('lgFile').click()">Escolher imagem…</button><button class="btn btn-danger" onclick="logoRemove()">Remover logomarca</button>
         <label class="an-switch text-xs"><input type="checkbox" id="cf_logorep" ${S.logoReports!==false?'checked':''}> Aplicar também nos relatórios</label></div>
       <div id="lgStatus" class="text-xs mut mt-1" aria-live="polite"></div>
     </div>
     ${qrAdminCard()}
+    ${novoEstudoCard()}
     <div class="grid grid-cols-2 gap-2">
       <div><label class="fl" for="cf_rede">Nome da Rede (cabeçalho e assinatura)</label><input id="cf_rede" value="${esc(S.rede)}" placeholder="ex.: Rede Constru Unidos" maxlength="60"></div>
       <div><label class="fl" for="cf_ref">Mês das referências ROC</label><input id="cf_ref" value="${esc(S.refMes)}" maxlength="30"></div>
@@ -2075,7 +2365,7 @@ async function publishBrand(silent){
   catch(e){ if(!silent) toast('Não foi possível publicar: '+e.message); return false; } }
 async function testConnection(){ const st=document.getElementById('qrStatus'); const say=(t,c)=>{ if(st){ st.textContent=t; st.style.color=c||''; } };
   readQRForm(); say('Testando…');
-  try{ const p=await api('GET',{action:'ping'}); let msg=`Conectado ✓ · ${p.envios} envio(s) na planilha.`;
+  try{ const p=await api('GET',{action:'ping'}); let msg=`Conectado ✓ · script v${p.versao||1} · ${p.envios} envio(s) na planilha.`+((p.versao||1)<2?' ⚠ Atualize o Apps Script para a v2 para usar “Novo estudo”.':'');
     if(SETTINGS.adminToken){ try{ await api('POST',null,{action:'auth',token:SETTINGS.adminToken}); msg+=' Token válido ✓'; }catch(e){ msg+=' Token: '+e.message; } }
     say(msg,'#4ade80'); }catch(e){ say('Falha: '+e.message,'#f87171'); } }
 /* Sincroniza os envios da planilha para a base local do painel */
@@ -2112,8 +2402,9 @@ function openGasHelp(){
         <li>Em <b>Administração › Coleta por QR Code</b>, cole a URL e o token, informe o endereço do GitHub Pages e clique em <b>Testar conexão</b>.</li>
         <li>Os envios ficam na aba <b>ROC_QR_Envios</b> (separada da tabela do AppSheet, sem mexer nas fórmulas dele).</li></ol>
       <div class="flex gap-2 flex-wrap"><button class="btn btn-primary" onclick="gasCopy()">📋 Copiar código</button><button class="btn" onclick="gasDownload()">⬇️ Baixar Code.gs</button><button class="btn" onclick="openSettings()">Voltar à Administração</button></div>
-      <pre style="max-height:40vh;overflow:auto;background:#0e1013;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:11px;white-space:pre-wrap">${esc(code)}</pre>
-      <div class="text-xs mut">Ao atualizar o código no futuro, use <b>Implantar › Gerenciar implantações › Editar › Nova versão</b> para manter a mesma URL.</div></div>`;
+      <pre style="max-height:40vh;overflow:auto;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:11px;white-space:pre-wrap">${esc(code)}</pre>
+      <div class="text-xs mut">Ao atualizar o código no futuro, use <b>Implantar › Gerenciar implantações › Editar › Nova versão</b> para manter a mesma URL.</div>
+      <div class="card p-3 text-xs" style="border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.08)"><b>Já tinha a v1 instalada?</b> Para usar o botão <b>Novo estudo</b>: cole este código no lugar do antigo, salve (💾), abra <b>Implantar › Gerenciar implantações</b>, clique no lápis, escolha <b>Versão: Nova versão</b> e <b>Implantar</b>. A URL e o token não mudam; <b>não</b> execute "instalar" de novo.</div></div>`;
   closeModal('menuModal'); openModal('qrModal'); }
 function gasCopy(){ const c=document.getElementById('gasCode').textContent.trim(); (navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>toast('Código copiado.')).catch(()=>gasDownload()); }
 function gasDownload(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([document.getElementById('gasCode').textContent.trim()],{type:'text/plain;charset=utf-8'})); a.download='Code.gs'; a.click(); }
@@ -2134,6 +2425,64 @@ function qrAdminCard(){ const S=SETTINGS; return `
         <button class="btn" onclick="readQRForm();saveSettings();publishBrand(false)">🖼️ Publicar identidade</button><button class="btn" onclick="openGasHelp()">📜 Script e instalação</button></div>
       <div id="qrStatus" class="text-xs mut mt-1" aria-live="polite"></div>
     </div>`; }
+
+/* =====================================================================
+   V3.3 · NOVO ESTUDO — substitui o procedimento manual do Console (F12)
+   Ordem segura: (1) cópia Excel opcional → (2) planilha: a aba ROC_QR_Envios é
+   renomeada para "Estudo_<evento>_<data>" e uma aba nova e vazia é criada (Apps Script v2)
+   → (3) só então o painel é zerado. Se a etapa da planilha falhar, nada é apagado aqui.
+   Logomarca, nome da Rede, token, URL da planilha e chaves de IA são preservados.
+   ===================================================================== */
+function suggestEvento(){ const d=localISO(new Date()); let ev='ESTUDO-'+d, k=2; while(ev===String(SETTINGS.evento||'')) ev='ESTUDO-'+d+'-'+(k++); return ev; }
+function novoEstudoCard(){ const sh=!!(SETTINGS.scriptUrl&&SETTINGS.adminToken);
+  return `<div class="card p-3" style="background:var(--card2);border-color:rgba(245,158,11,.45)">
+      <div class="font-semibold text-sm mb-1">🔄 Novo estudo · zerar a base e começar outro ciclo</div>
+      <div class="text-[11px] mut mb-2">Faz, com um clique, o que antes exigia o Console (F12): apaga as lojas deste painel e <b>mantém</b> logomarca, nome da Rede, token, URL da planilha e chaves de IA.${sh?' Na planilha Google, o estudo atual fica guardado numa aba de arquivo e é criada uma aba ROC_QR_Envios nova e vazia (nada é apagado da planilha).':''}</div>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="fl" for="ne_ev">Código do novo evento</label><input id="ne_ev" value="${esc(suggestEvento())}" maxlength="40"></div>
+        <div><label class="fl">Lojas no painel agora</label><input value="${DB.length} registro(s)" readonly style="opacity:.8"></div></div>
+      <div class="space-y-1.5 mt-2">
+        <label class="check-opt"><input type="checkbox" id="ne_bk" ${DB.length?'checked':''}> Baixar uma cópia em Excel da base atual antes de zerar${anonOn()?' (modo anônimo: sem e-mails)':''}</label>
+        <label class="check-opt"><input type="checkbox" id="ne_sh" ${sh?'checked':'disabled'}> ${sh?'Arquivar o estudo na planilha Google e criar uma aba nova e vazia':'Planilha Google não configurada: só o painel será zerado'}</label>
+        <label class="check-opt"><input type="checkbox" id="ne_meta"> Apagar também os nomes e CNPJs digitados nos relatórios</label></div>
+      <div id="neZone" class="mt-2">${novoEstudoBtn()}</div>
+      <div id="neStatus" class="text-xs mut mt-1" aria-live="polite"></div>
+    </div>`; }
+const novoEstudoBtn = () => '<button class="btn btn-danger" onclick="novoEstudoAsk()">🔄 Iniciar novo estudo…</button>';
+function novoEstudoOpts(){ const g=id=>document.getElementById(id);
+  return { ev:String(g('ne_ev').value||'').replace(/[^\w\-. ]/g,'').trim().slice(0,40), bk:g('ne_bk').checked, sh:g('ne_sh').checked&&!g('ne_sh').disabled, meta:g('ne_meta').checked }; }
+function novoEstudoCancel(){ const z=document.getElementById('neZone'); if(z) z.innerHTML=novoEstudoBtn(); }
+function novoEstudoAsk(){ const o=novoEstudoOpts(); if(!o.ev){ toast('Informe o código do novo evento.'); return; }
+  const itens=[`<b>${DB.length}</b> loja(s) serão apagadas deste painel`, o.bk&&DB.length?'antes, uma cópia em Excel será baixada':'<b>sem</b> cópia em Excel',
+    o.sh?`na planilha, a aba ROC_QR_Envios vira o arquivo <b>Estudo_${esc(eventoAtual())}_…</b> e uma aba nova e vazia é criada`:'a planilha Google não será alterada',
+    `novo código do evento: <b>${esc(o.ev)}</b> (o QR Code muda; use o novo)`, o.meta?'nomes e CNPJs dos relatórios também serão apagados':'nomes e CNPJs dos relatórios ficam guardados',
+    'logomarca, nome da Rede, token, planilha e chaves de IA continuam salvos'];
+  document.getElementById('neZone').innerHTML=`<div class="card p-3 text-sm" style="border-color:rgba(239,68,68,.5)"><b>Confirme o novo estudo:</b>
+    <ul style="padding-left:1.1rem;margin:.4rem 0;line-height:1.55">${itens.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <div class="flex gap-2 flex-wrap"><button class="btn" onclick="novoEstudoCancel()">Cancelar</button><button class="btn btn-danger" id="neGo" onclick="novoEstudoRun()">Sim, iniciar novo estudo</button></div></div>`; }
+async function novoEstudoRun(){
+  const o=novoEstudoOpts(), st=document.getElementById('neStatus'), say=(t,c)=>{ if(st){ st.textContent=t; st.style.color=c||''; } };
+  const go=document.getElementById('neGo'); if(go) go.disabled=true;
+  const anterior=eventoAtual(), wasLive=!!SETTINGS.live;
+  clearInterval(LIVE_T); LIVE_T=null; SYNC_BUSY=true; liveBadge();          // pausa a sincronização durante a troca
+  try{
+    if(o.bk&&DB.length){ say('Baixando a cópia em Excel…'); exportXLSX(false); }
+    let arq=null;
+    if(o.sh){ say('Arquivando o estudo na planilha Google…');
+      const p=await api('GET',{action:'ping'});
+      if((p.versao||1)<2) throw new Error(`o Apps Script instalado é a v${p.versao||1}. Atualize para a v2 (Administração › Script e instalação) e reimplante como “Nova versão”. Nada foi apagado.`);
+      arq=await api('POST',null,{action:'novoEstudo',token:SETTINGS.adminToken,anterior,evento:o.ev}); }
+    // Painel: só depois da planilha (evita que a sincronização traga os envios antigos de volta)
+    DB=[]; save(); SETTINGS.evento=o.ev; lsSet(SETTINGS_KEY,SETTINGS); LAST_SYNC=null;
+    state.lastStore=null; state.openUF=null; state.q=state.fUF=state.fTip=state.fFaixa=''; const sb=document.getElementById('search'); if(sb) sb.value='';
+    if(o.meta) lsSet(META_KEY,{});
+    ANIA.chat=[]; lsSet(CHAT_KEY,[]); aniaRenderChat();                     // a conversa citava lojas do estudo anterior
+    const msg=`Novo estudo iniciado · evento ${o.ev}.`+(arq?(arq.arquivada?` Estudo anterior guardado na aba “${arq.arquivo}” (${arq.linhas} envio(s)).`:' A aba de envios já estava vazia.'):'');
+    SYNC_BUSY=false; closeModal('menuModal'); render(); toast('🔄 '+msg);   // a reunião ao vivo, se estava ligada, é retomada no finally
+    if(SETTINGS.scriptUrl) setTimeout(openQR,400);                          // já mostra o QR Code do novo evento
+    return true;
+  }catch(e){ say('Não foi possível iniciar o novo estudo: '+e.message,'#f87171'); toast('Novo estudo: '+e.message); if(go) go.disabled=false; return false; }
+  finally{ SYNC_BUSY=false; liveBadge(); if(wasLive&&!LIVE_T){ SETTINGS.live=true; LIVE_T=setInterval(()=>{ if(!document.hidden) syncFromSheet(true); },15000); } } }
 
 /* =====================================================================
    LOJISTA · tela no celular (consentimento → formulário → resultados)
@@ -2247,6 +2596,7 @@ aniaSetProfile(SETTINGS.profile==='LOJISTA'?'LOJISTA':'GESTOR'); document.getEle
 fillVoices(); aniaVoiceUI(); aniaEngineTag(); applyBrand();   // V2: aplica a logomarca salva
 /* V3 · modo lojista (QR) ou painel do gestor (sincronização da planilha) */
 anonBadge();   // V3.1: estado do modo anônimo no topo
+themeUI();     // V3.3: ícone do botão de tema e cor da barra do navegador
 if(LOJISTA) lojistaBoot();
 else { if(SETTINGS.scriptUrl&&SETTINGS.adminToken&&!DB.length) syncFromSheet(true);
   if(SETTINGS.live){ LIVE_T=setInterval(()=>{ if(!document.hidden) syncFromSheet(true); },15000); syncFromSheet(true); } liveBadge(); }
