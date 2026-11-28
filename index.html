@@ -1846,7 +1846,7 @@ function indicadorDe(t){
 /* Referência de uma loja (oficial F1/F2 ou média dos pares da faixa) e status por indicador */
 const refDe = (r,all) => getRef(r,all||rows());
 function abaixoRef(r,k,all){ const R=refDe(r,all); if(!R||!ok(R.vals[k])||!ok(r.c[k])) return null; const st=kpiStatus(k,r.c[k],R.vals[k]); return (st.cls==='warn'||st.cls==='bad')?{st,ref:R.vals[k]}:null; }
-const covClasse = v => !ok(v)?'sem dado': v>=120?'saudável (≥ 120%)': v>=100?'atenção (100–119%)': v>=85?'alerta (85–99%)':'crítico (< 85%)';
+const covClasse = v => !ok(v)?'sem dado': v>=120?'saudável (≥ 120%)': v>=100?'atenção (100–119%)': v>=85?'alerta (85–99%)':'crítico (abaixo de 85%)';   // sem "<" cru no HTML
 /* Lojas citadas pelo ID ou código anônimo (até 2, para comparação) */
 function findStores(t){ const all=rows(), raw=String(t||'').toLowerCase(), out=[];
   all.forEach(x=>{ if(out.length<2&&raw.includes(String(x.id).toLowerCase())&&!out.includes(x)) out.push(x); });
